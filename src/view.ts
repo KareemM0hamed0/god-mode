@@ -445,6 +445,13 @@ function repaint(now: number) {
       x = w.rivers[Math.floor(y / 16)] * 16 + 8 + Math.round(rand(g) * 64) - 32
     b(x, y, Math.round(3 + Math.sin(motion * 0.004 + j) * 3), 1, '#aff6ffb0')
   }
+  for (const a of w.agents ?? []) {
+    if (a.state === 'idle') continue
+    const [x, y] = xy(w, a.at)
+    const left = x + (a.home % 2 ? 17 : -42) / z
+    c.drawImage(img(a.state === 'prison' ? 'shield' : 'spy'), left, y - 23 / z, 26 / z, 26 / z)
+    b(left, y + 3 / z, 26 / z, 3 / z, a.state === 'exposed' ? '#ff5858' : colors[a.home])
+  }
   for (const s of w.schemes ?? []) {
     const [x, y] = xy(w, w.towns[s.from].at),
       [u, t] = xy(w, w.towns[s.to].at)

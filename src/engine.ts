@@ -1,3 +1,4 @@
+import { spyOrder, spyStep } from './spies'
 import { palaceOrder, resolveSchemes, politicalStep } from './intrigue'
 import { houseOrder, houseStep, levyMove } from './succession'
 import { chooseParent, updateCrowns, politics, decree, generationStep, lifeLimit, sons } from './dynasty'
@@ -739,6 +740,7 @@ export function preview(w: World, a: Action) {
   return { area, at, msg, v: v.id }
 }
 export function act(w: World, a: Action) {
+  if (a.tool === 'spy') return spyOrder(w, a)
   if (a.tool === 'palace') return palaceOrder(w, a)
   if (a.tool === 'house') return houseOrder(w, a)
   if (a.tool === 'court') {
@@ -818,6 +820,7 @@ export function step(w: World, commands: Action[] = []) {
     if (w.t % 24 === 0) updateCrowns(w)
     if (w.feuds) houseStep(w, true)
     if (w.intrigue) politicalStep(w, true)
+    if (w.espionage) spyStep(w)
   }
 }
 export function run(w: World, n: number) {

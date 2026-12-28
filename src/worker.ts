@@ -8,7 +8,7 @@ let watch = false,
   watchCrown = false
 let pendingFrame = false,
   lastFrame = 0
-let h = new History(courts),
+let h = new History({ ...courts, espionage: true }),
   speed = 0,
   last = performance.now(),
   debt = 0,
@@ -197,6 +197,8 @@ onmessage = ({ data: m }) => {
     )
       save(true)
     send()
+    if (m.kind === 'act' && m.action.tool === 'spy')
+      postMessage({ kind: 'screen', key: 'intel:' + m.action.at })
     if (m.kind === 'new' && m.screen) postMessage({ kind: 'screen', key: m.screen })
     if (m.kind === 'act' && m.action.tool === 'palace')
       postMessage({
@@ -229,6 +231,7 @@ setInterval(() => {
           (e) =>
             e.id > seq &&
             (e.icon === 'crown' ||
+              e.icon === 'spy' ||
               e.icon === 'rings' ||
               e.icon === 'mask' ||
               e.icon === 'banner' ||

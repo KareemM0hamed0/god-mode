@@ -34,6 +34,7 @@ export type PalaceOrder = {
   decision: (typeof palaceMoves)[number]
 }
 export type Scheme = {
+  warned?: boolean
   from: number
   king: number
   to: number
@@ -45,7 +46,26 @@ export type Scheme = {
 }
 export type Patron = { from: number; king: number; prince: number; side: 0 | 1; units?: number[] }
 export type Reign = { seat: number; king: number; since: number; until?: number }
-export type Action = PalaceOrder | { tool: Tool; at: number } | CouncilOrder | Edict | HouseOrder
+export type Agent = {
+  id: number
+  name: string
+  home: number
+  at: number
+  state: 'idle' | 'travel' | 'inside' | 'exposed' | 'prison'
+  until: number
+  to?: number
+  alert?: string
+  seen?: number
+}
+export type SpyOrder = {
+  tool: 'spy'
+  at: number
+  agent: number
+  to: number
+  decision: 'send' | 'arrest' | 'release' | 'recall'
+}
+export type Action =
+  SpyOrder | PalaceOrder | { tool: Tool; at: number } | CouncilOrder | Edict | HouseOrder
 export type Wedding = { from: number; to: number; king: number; bride: number; since: number }
 export type Contest = {
   father: number
@@ -137,6 +157,7 @@ export type Config = {
   crowns?: boolean
   feuds?: boolean
   intrigue?: boolean
+  espionage?: boolean
 }
 export const initial = { seed: 'wadi-42', big: false }
 export type Town = {
@@ -245,6 +266,8 @@ export type Link = {
   why: string
 }
 export type World = Config & {
+  agents?: Agent[]
+  reports?: { seat: number; text: string; at: number; tick: number; kind: 'army' | 'plot' | 'news' }[]
   w: number
   h: number
   t: number

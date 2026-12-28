@@ -258,7 +258,17 @@ export function iconCanvas(name: string) {
     { box: b, oval: o, line: l, tri } = brush(c)
   const white = '#fff1c2',
     blue = '#59bafb'
-  if (name === 'mask') {
+  if (name === 'spy') {
+    for (let y = 0; y < 19; y++) {
+      const r = Math.min(10, 3 + Math.floor(y * 0.7))
+      b(12 - r, y + 2, r * 2, 1, y < 10 ? '#60e1cf' : '#217782')
+      b(14 - r, y + 3, r * 2 - 4, 1, '#13243b')
+    }
+    b(5, 10, 14, 5, '#090d20')
+    b(7, 11, 4, 2, '#ffda75')
+    b(14, 11, 4, 2, '#ffda75')
+    b(8, 16, 9, 2, '#32969e')
+  } else if (name === 'mask') {
     for (let y = 0; y < 15; y++) {
       const w = 10 - Math.max(0, y - 7)
       b(12 - w, y + 6, w * 2, 1, '#3e214f')

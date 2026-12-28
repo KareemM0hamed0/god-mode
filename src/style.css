@@ -2110,3 +2110,33 @@ button.relative:hover {
     font-size: 11px;
   }
 }
+.agency,
+.report7,
+#seat7 {
+  width: 100%;
+  margin: 5px 0;
+  padding: 10px;
+  color: #a3f7d6;
+  background: #103332;
+  border: 1px solid #356c60;
+  border-radius: 8px;
+  text-align: right;
+}
+.agent7 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 10px;
+  background: #15282c;
+  margin: 5px 0;
+  border-radius: 8px;
+}
+.agent7 strong {
+  margin-left: auto;
+  color: #ffdc96;
+}
+.report7:hover,
+.agency:hover {
+  background: #20534b;
+}

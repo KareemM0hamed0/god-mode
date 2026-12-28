@@ -297,7 +297,10 @@ export function politicalStep(w: World, tick: boolean) {
     const threat = choices.find((o) => o.decision === 'protect')
     if (threat) {
       const s = w.schemes!.find((s) => s.to === v.id)!
-      if (w.t === s.due - DAY && hash(w.seed + '/guard/' + s.since + '/' + s.target) % 100 < 24)
+      if (
+        (s.warned && w.t >= s.since + DAY) ||
+        (w.t === s.due - DAY && hash(w.seed + '/guard/' + s.since + '/' + s.target) % 100 < 24)
+      )
         palaceOrder(w, threat)
     }
     const aid = choices.find((o) => {

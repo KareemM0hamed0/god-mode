@@ -189,7 +189,9 @@ function toolbar(tool: Tool = 'inspect') {
       (tool === 'inspect'
         ? w?.realms
           ? w.intrigue
-            ? 'من عالم جديد جرّب «مؤامرات القصر» أو شغّل الزمن'
+            ? w.espionage
+              ? 'جرّب «كشف المؤامرة» من عالم جديد'
+              : 'من عالم جديد جرّب «مؤامرات القصر» أو شغّل الزمن'
             : w.feuds
               ? 'شغّل الزمن أو جرّب «صراع الإخوة» من عالم جديد'
               : w.crowns
@@ -287,7 +289,9 @@ function refresh() {
           : w.realms
             ? pic('crown') +
               (w.intrigue
-                ? 'عصر الدسائس'
+                ? w.espionage
+                  ? 'عصر الجواسيس'
+                  : 'عصر الدسائس'
                 : w.feuds
                   ? 'صراع العروش'
                   : w.crowns
@@ -572,9 +576,12 @@ function help() {
             : w.realms
               ? 'دليل عصر الممالك'
               : 'دليل عصر التأسيس',
-      (w.intrigue
-        ? '<h3>العائلات والمؤامرات</h3><p>اضغط التاج لفتح سجل الممالك، ثم شجرة النسب أو مجلس الدسائس. تتبّع الآباء والأبناء والمصاهرات بالضغط على الصور. القناع البنفسجي يعني وجود مؤامرة يمكنك إحباطها من البلاط المستهدف خلال ثلاثة أيام. عند نزاع العرش، افتح الدعم الخارجي لاختيار ملك يموّل أحد الأخوين ويرسل حرسه. يقرر الملوك أيضًا دون تدخلك.</p>'
+      (w.espionage
+        ? '<h3>ديوان الجواسيس</h3><p>اضغط التاج ثم ديوان الجواسيس. يرسل الملك عملاءه تلقائيًا. اضغط تقرير الجيش لرؤية موقعه وقت الرصد. يمكنك سحب العميل عند كشفه أو القبض عليه من البلاط الآخر.</p>'
         : '') +
+        (w.intrigue
+          ? '<h3>العائلات والمؤامرات</h3><p>اضغط التاج لفتح سجل الممالك، ثم شجرة النسب أو مجلس الدسائس. تتبّع الآباء والأبناء والمصاهرات بالضغط على الصور. القناع البنفسجي يعني وجود مؤامرة يمكنك إحباطها من البلاط المستهدف خلال ثلاثة أيام. عند نزاع العرش، افتح الدعم الخارجي لاختيار ملك يموّل أحد الأخوين ويرسل حرسه. يقرر الملوك أيضًا دون تدخلك.</p>'
+          : '') +
         (w.feuds
           ? '<h3>الزواج والخلافة</h3><p>افتح التاج ثم البلاط الملكي. يختار الملك زوجة بالغة من بيت ملكي آخر. تتعاهد الدولتان على الدفاع المشترك ويتوقف القتال بينهما. عند وفاة الحاكم قد ينافس أحد أبنائه وليّ العهد. أمامك ثلاثة أيام للصلح، وبعدها قد تحسم الحرب العرش أو تنقسم البلاد بين الأخوين.</p>'
           : '') +
@@ -845,6 +852,14 @@ async function command(s: string) {
   const [key, arg, j, k] = s.split(':'),
     id = +arg
   switch (key) {
+    case 'intel':
+      intelPanel(id)
+      break
+    case 'spy':
+      tell('act', {
+        action: { tool: 'spy', at: id, agent: +j, decision: k, to: +(s.split(':')[4] ?? 0) },
+      })
+      break
     case 'lineage':
     case 'tree':
     case 'desk':
@@ -1019,6 +1034,12 @@ async function command(s: string) {
         'إنشاء عالم',
         '<p>سيحلّ العالم الجديد محل الجلسة الحالية. يظل الحفظ اليدوي متاحًا.</p><label>بذرة الخريطة</label><input id="seed" maxlength="60" placeholder="اتركه فارغًا لبذرة عشوائية"><label><input type="checkbox" id="big" checked> عالم كبير • 1000 شخص في 4 جماعات</label><div class="group">' +
           button('generate', 'إنشاء العالم', 'إنشاء العالم', 'primary') +
+          button('age7', 'عصر الجواسيس • من البداية') +
+          '</div><h3>' +
+          pic('spy') +
+          'عصر الجواسيس • الإصدار 7</h3><div class="group">' +
+          scenarios(true) +
+          '</div><h3>العوالم السابقة</h3><div class="group">' +
           button('courtAge', 'عصر الدسائس • من البداية') +
           '</div><h3>' +
           pic('mask') +
@@ -1044,6 +1065,10 @@ async function command(s: string) {
           '</div>',
       )
       break
+    case 'age7':
+    case 'spy7':
+    case 'catch7':
+    case 'army7':
     case 'courtAge':
     case 'tree6':
     case 'plot6':
@@ -1093,6 +1118,7 @@ async function command(s: string) {
                 crowns: true,
                 feuds: true,
                 intrigue: true,
+                espionage: true,
                 seed: val('seed').trim() || 'land-' + Date.now().toString(36),
                 big: (el('big') as HTMLInputElement).checked,
               }
@@ -1436,6 +1462,9 @@ worker.onmessage = async ({ data: m }) => {
       crowns: false,
       feuds: false,
       intrigue: false,
+      espionage: false,
+      agents: undefined,
+      reports: undefined,
       schemes: undefined,
       weddings: undefined,
       chronicle: undefined,
@@ -1873,6 +1902,7 @@ function atlas() {
       button('borders', camera.borders ? 'إخفاء الحدود' : 'إظهار الحدود') +
       button('council', 'مجلس القرى') +
       '</div>' +
+      (w.espionage ? bureau(-1) : '') +
       (w.intrigue
         ? '<div class="courtNav">' +
           button('lineage:-1', 'شجرات النسب', pic('pedigree') + 'شجرات النسب') +
@@ -1907,7 +1937,7 @@ function atlas() {
       (w.feuds
         ? '<h3>تجارب جاهزة</h3><p>احفظ جلستك يدويًا أولًا. كل تجربة تفتح عالمًا جديدًا.</p><div class="group">' +
           (w.intrigue
-            ? scenarios()
+            ? scenarios(!!w.espionage)
             : button('contest', 'صراع الإخوة') +
               button('proposal', 'الزواج الملكي') +
               button('divide', 'انقسام المملكة')) +
@@ -2074,16 +2104,17 @@ function courtPanel(id: number) {
   const history = t.line.map((i) => royals[i].name).join(' ← ')
   show(
     'بلاط ' + stateName(w, v),
-    (w.intrigue
-      ? '<div class="courtNav">' +
-        button('lineage:' + id, 'شجرة النسب', pic('pedigree') + 'شجرة النسب') +
-        button(
-          'desk:' + id,
-          'مجلس الدسائس',
-          pic('mask') + (w.schemes?.some((s) => s.to === id) ? 'خطر في البلاط' : 'مجلس الدسائس'),
-        ) +
-        '</div>'
-      : '') +
+    (w.espionage ? bureau(id) : '') +
+      (w.intrigue
+        ? '<div class="courtNav">' +
+          button('lineage:' + id, 'شجرة النسب', pic('pedigree') + 'شجرة النسب') +
+          button(
+            'desk:' + id,
+            'مجلس الدسائس',
+            pic('mask') + (w.schemes?.some((s) => s.to === id) ? 'خطر في البلاط' : 'مجلس الدسائس'),
+          ) +
+          '</div>'
+        : '') +
       (v.crisis
         ? contenders(id)
         : '<div class="royalCourt" style="--team:' +
@@ -2349,6 +2380,9 @@ function marriagePanel(id: number) {
 }
 
 const starts: Record<string, [string, number, string?, string?]> = {
+  spy7: ['كشف المؤامرة', 129, 'intel:0'],
+  catch7: ['القبض على جاسوس', 132, 'intel:1'],
+  army7: ['تحرّكات الجيوش', 145, 'intel:0'],
   tree6: ['شجرة النسب', 128, 'lineage:0'],
   plot6: ['تدبير مؤامرة', 128, 'desk:0'],
   danger6: ['مؤامرات القصر', 129, 'desk:1'],
@@ -2356,15 +2390,21 @@ const starts: Record<string, [string, number, string?, string?]> = {
   war6: ['تمويل أمير', 123, 'patrons:2', 'valley-2'],
   patrons6: ['حرب بالوكالة', 139, 'court:5', 'dawn-1'],
 }
-function scenarios() {
+function scenarios(spies = false) {
   return Object.entries(starts)
+    .filter(([key]) => key.endsWith('7') === spies)
     .map(([key, [name, d]]) => button(key, name + ' • اليوم ' + (d + 1)))
     .join('')
 }
 function scenario(key: string, linked = false) {
   const [, days, screen, seed] = starts[key] ?? ['', 0]
   reload()
-  tell('new', { config: seed ? { ...courts, seed } : courts, days, screen, linked })
+  tell('new', {
+    config: key.endsWith('7') ? { ...courts, espionage: true } : seed ? { ...courts, seed } : courts,
+    days,
+    screen,
+    linked,
+  })
 }
 
 function role(id: number) {
@@ -2857,4 +2897,91 @@ function reviewOrder(i: number) {
       button('showDesk:' + a.at, 'تراجع') +
       '</div>',
   )
+}
+
+function bureau(id: number) {
+  const n = w.agents?.filter((a) => a.state === 'exposed' && (id < 0 || a.to === id)).length
+  return button(
+    'intel:' + id,
+    'ديوان الجواسيس',
+    pic('spy') + 'ديوان الجواسيس' + (n ? ' • مكشوفون ' + n : ''),
+    'agency',
+  )
+}
+function intelPanel(id: number) {
+  const seats = w.towns.filter((v) => v.throne),
+    v = seats.find((v) => v.id === id) ?? seats[0]
+  if (!v) return show('ديوان الجواسيس', 'يبدأ عمل الديوان عند قيام أول مملكة.')
+  const agents = w.agents ?? [],
+    order = (n: number, d: string, t: string) => button('spy:' + v.id + ':' + n + ':' + d, t)
+  const states = {
+    idle: 'جاهز',
+    travel: 'في الطريق',
+    inside: 'متسلل',
+    exposed: 'انكشف أمره',
+    prison: 'أسير',
+  }
+  const incoming = agents.filter((a) => a.to === v.id && (a.state === 'exposed' || a.state === 'prison'))
+  show(
+    pic('spy') + 'ديوان الجواسيس',
+    '<select aria-label="المملكة" id="seat7">' +
+      seats
+        .map(
+          (q) =>
+            '<option value="' +
+            q.id +
+            '" ' +
+            (q === v ? 'selected' : '') +
+            '>' +
+            stateName(w, q) +
+            '</option>',
+        )
+        .join('') +
+      '</select>' +
+      incoming
+        .map(
+          (a) =>
+            '<div class="agent7"><strong>' +
+            a.name +
+            ' • ' +
+            w.towns[a.home].name +
+            '</strong> ' +
+            (a.state === 'exposed'
+              ? 'أمر بالقبض يوم ' + day(a.until) + order(a.id, 'arrest', 'القبض الآن')
+              : 'أسير حتى يوم ' + day(a.until) + order(a.id, 'release', 'إطلاق سراح')) +
+            '</div>',
+        )
+        .join('') +
+      '<h3>شبكة البلاط</h3><p>يختار الملك الوجهة تلقائيًا لو ما أرسلتش الجاسوس بنفسك. استدعِه قبل القبض عليه لو انكشف.</p>' +
+      agents
+        .filter((a) => a.home === v.id)
+        .map(
+          (a) =>
+            '<div class="agent7"><strong>' +
+            a.name +
+            ' • ' +
+            states[a.state] +
+            (a.to != null ? ' في ' + w.towns[a.to].name : '') +
+            '</strong>' +
+            button('goto:' + a.at, 'تتبّع') +
+            (a.state === 'idle'
+              ? seats
+                  .filter((q) => q !== v)
+                  .map((q) => order(a.id, 'send:' + q.id, 'تسلّل إلى ' + q.name))
+                  .join('')
+              : a.state === 'prison'
+                ? ''
+                : order(a.id, 'recall', 'استدعاء')) +
+            '</div>',
+        )
+        .join('') +
+      '<h3>تقارير الميدان</h3>' +
+      button('desk:' + v.id, 'مؤامرات القصر') +
+      ((w.reports ?? [])
+        .filter((r) => r.seat === v.id)
+        .slice(0, 10)
+        .map((r) => button('goto:' + r.at, 'يوم ' + day(r.tick) + ' • ' + r.text, undefined, 'report7'))
+        .join('') || '<p>في انتظار أول تقرير.</p>'),
+  )
+  el('seat7').onchange = () => intelPanel(+val('seat7'))
 }
