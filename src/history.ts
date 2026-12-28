@@ -134,19 +134,21 @@ export class History {
   }
   save(): Save {
     return {
-      version: this.config.espionage
-        ? 7
-        : this.config.intrigue
-          ? 6
-          : this.config.feuds
-            ? 5
-            : this.config.crowns
-              ? 4
-              : this.config.realms
-                ? 3
-                : this.config.frontier
-                  ? 2
-                  : 1,
+      version: this.config.lives
+        ? 8
+        : this.config.espionage
+          ? 7
+          : this.config.intrigue
+            ? 6
+            : this.config.feuds
+              ? 5
+              : this.config.crowns
+                ? 4
+                : this.config.realms
+                  ? 3
+                  : this.config.frontier
+                    ? 2
+                    : 1,
       config: this.config,
       current: this.current,
       t: this.w.t,
@@ -159,12 +161,13 @@ export class History {
     }
     const integer = (x: number, max: number) => Number.isSafeInteger(x) && x >= 0 && x <= max
     if (
-      ![1, 2, 3, 4, 5, 6, 7].includes(data?.version) ||
+      ![1, 2, 3, 4, 5, 6, 7, 8].includes(data?.version) ||
       data.version >= 2 !== (data.config?.frontier === true) ||
       data.version >= 3 !== (data.config?.realms === true) ||
       data.version >= 4 !== (data.config?.crowns === true) ||
       data.version >= 5 !== (data.config?.feuds === true) ||
-      (data.version === 7) !== (data.config?.espionage === true) ||
+      (data.version === 8) !== (data.config?.lives === true) ||
+      data.version >= 7 !== (data.config?.espionage === true) ||
       data.version >= 6 !== (data.config?.intrigue === true) ||
       typeof data.config?.seed !== 'string' ||
       data.config.seed.length > 80 ||
@@ -182,8 +185,9 @@ export class History {
       ...(data.version >= 3 ? { realms: true } : {}),
       ...(data.version >= 4 ? { crowns: true } : {}),
       ...(data.version >= 5 ? { feuds: true } : {}),
-      ...(data.version === 7 ? { espionage: true } : {}),
       ...(data.version >= 6 ? { intrigue: true } : {}),
+      ...(data.version >= 7 ? { espionage: true } : {}),
+      ...(data.version === 8 ? { lives: true } : {}),
     })
     h.branches = data.branches.map((b) => {
       if (
@@ -206,7 +210,7 @@ export class History {
             : a.tool === 'court'
               ? data.version < 4 || !integer(a.at, 15) || !edicts.includes(a.decision)
               : a.tool === 'spy'
-                ? data.version !== 7 ||
+                ? data.version < 7 ||
                   !integer(a.at, 15) ||
                   !integer(a.agent, 31) ||
                   !integer(a.to, 15) ||

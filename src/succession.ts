@@ -1,3 +1,4 @@
+import { losses, note } from './life'
 import {
   type Person,
   type World,
@@ -134,6 +135,10 @@ function marry(w: World, v: Town, bride: number) {
   const text =
     'زواج ' + king.name + ' و' + wife.name + ' • تحالف ' + v.name + ' و' + w.towns[match.to].name
   for (const p of [king, wife]) {
+    if (p.life) {
+      p.life.love = p.spouse
+      note(w, p, text, p.spouse)
+    }
     p.memory.unshift(text)
     p.memory.length = Math.min(6, p.memory.length)
   }
@@ -434,6 +439,7 @@ function advanceCrisis(w: World, v: Town, c: Contest) {
 }
 export function houseStep(w: World, tick: boolean) {
   for (const t of w.towns) if (t.crisis) advanceCrisis(w, t, t.crisis)
+  if (w.lives) losses(w)
   for (const p of w.people) {
     if (p.levy && (!p.hp || w.towns[p.levy.seat].crisis?.phase !== 'battle')) release(w, p)
     if (p.spouse !== undefined && (!p.hp || !w.people[p.spouse].hp)) {

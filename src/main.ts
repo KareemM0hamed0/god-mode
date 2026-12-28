@@ -1,3 +1,4 @@
+import { labels, type profile } from './life'
 import { lord, members, rank, sameFlag, stateName, standing, splitAt, expansion } from './realms'
 import { toggleBorders, rulerAt } from './view'
 import './style.css'
@@ -190,7 +191,9 @@ function toolbar(tool: Tool = 'inspect') {
         ? w?.realms
           ? w.intrigue
             ? w.espionage
-              ? 'جرّب «كشف المؤامرة» من عالم جديد'
+              ? w.lives
+                ? 'افحص أي شخص وافتح «قصة حياتي» أو جرّب «عائلات وذكريات» من عالم جديد'
+                : 'جرّب «كشف المؤامرة» من عالم جديد'
               : 'من عالم جديد جرّب «مؤامرات القصر» أو شغّل الزمن'
             : w.feuds
               ? 'شغّل الزمن أو جرّب «صراع الإخوة» من عالم جديد'
@@ -290,7 +293,9 @@ function refresh() {
             ? pic('crown') +
               (w.intrigue
                 ? w.espionage
-                  ? 'عصر الجواسيس'
+                  ? w.lives
+                    ? 'عصر العائلات'
+                    : 'عصر الجواسيس'
                   : 'عصر الدسائس'
                 : w.feuds
                   ? 'صراع العروش'
@@ -453,6 +458,14 @@ function details() {
       (p.age >= 3 && p.age <= 10 ? ' سنوات • ' : ' سنة • ') +
       w.towns[p.home].name +
       '</p>' +
+      (p.life
+        ? button(
+            'bio:' + p.id,
+            'قصة حياتي',
+            pic('people') + 'قصة حياتي • ' + p.life.diary.length + ' في السجل',
+            'agency',
+          )
+        : '') +
       (w.crowns ? royalRole(p) : '') +
       (w.intrigue ? button('tree:' + p.id, 'شجرة النسب', pic('pedigree') + 'شجرة النسب', 'item') : '') +
       (w.feuds && p.spouse !== undefined
@@ -577,7 +590,10 @@ function help() {
               ? 'دليل عصر الممالك'
               : 'دليل عصر التأسيس',
       (w.espionage
-        ? '<h3>ديوان الجواسيس</h3><p>اضغط التاج ثم ديوان الجواسيس. يرسل الملك عملاءه تلقائيًا. اضغط تقرير الجيش لرؤية موقعه وقت الرصد. يمكنك سحب العميل عند كشفه أو القبض عليه من البلاط الآخر.</p>'
+        ? (w.lives
+            ? '<h3>قصة حياتي</h3><p>افحص شخصًا ثم افتح قصة حياتي. اضغط اسمًا لتنتقل إلى سيرته حتى بعد وفاته. تتأثر القرارات بالطباع وبالعلاقات والخبرات. كل أربعة أيام تعادل سنة عمرية. الممتلكات وحدات شخصية مستقلة عن خزينة القرية.</p>'
+            : '') +
+          '<h3>ديوان الجواسيس</h3><p>اضغط التاج ثم ديوان الجواسيس. يرسل الملك عملاءه تلقائيًا. اضغط تقرير الجيش لرؤية موقعه وقت الرصد. يمكنك سحب العميل عند كشفه أو القبض عليه من البلاط الآخر.</p>'
         : '') +
         (w.intrigue
           ? '<h3>العائلات والمؤامرات</h3><p>اضغط التاج لفتح سجل الممالك، ثم شجرة النسب أو مجلس الدسائس. تتبّع الآباء والأبناء والمصاهرات بالضغط على الصور. القناع البنفسجي يعني وجود مؤامرة يمكنك إحباطها من البلاط المستهدف خلال ثلاثة أيام. عند نزاع العرش، افتح الدعم الخارجي لاختيار ملك يموّل أحد الأخوين ويرسل حرسه. يقرر الملوك أيضًا دون تدخلك.</p>'
@@ -1034,6 +1050,10 @@ async function command(s: string) {
         'إنشاء عالم',
         '<p>سيحلّ العالم الجديد محل الجلسة الحالية. يظل الحفظ اليدوي متاحًا.</p><label>بذرة الخريطة</label><input id="seed" maxlength="60" placeholder="اتركه فارغًا لبذرة عشوائية"><label><input type="checkbox" id="big" checked> عالم كبير • 1000 شخص في 4 جماعات</label><div class="group">' +
           button('generate', 'إنشاء العالم', 'إنشاء العالم', 'primary') +
+          button('age8', 'عصر العائلات • من البداية') +
+          '</div><h3>عائلات وذكريات • الإصدار 8</h3><div class="group">' +
+          scenarios8() +
+          '</div><h3>عصر الجواسيس</h3><div class="group">' +
           button('age7', 'عصر الجواسيس • من البداية') +
           '</div><h3>' +
           pic('spy') +
@@ -1065,6 +1085,14 @@ async function command(s: string) {
           '</div>',
       )
       break
+    case 'bio':
+      tell('bio', { id })
+      break
+    case 'age8':
+    case 'love8':
+    case 'learn8':
+    case 'inherit8':
+    case 'witness8':
     case 'age7':
     case 'spy7':
     case 'catch7':
@@ -1113,12 +1141,9 @@ async function command(s: string) {
           : key === 'dawn'
             ? frontier
             : {
-                frontier: true,
-                realms: true,
-                crowns: true,
-                feuds: true,
-                intrigue: true,
+                ...courts,
                 espionage: true,
+                lives: true,
                 seed: val('seed').trim() || 'land-' + Date.now().toString(36),
                 big: (el('big') as HTMLInputElement).checked,
               }
@@ -1463,6 +1488,7 @@ worker.onmessage = async ({ data: m }) => {
       feuds: false,
       intrigue: false,
       espionage: false,
+      lives: false,
       agents: undefined,
       reports: undefined,
       schemes: undefined,
@@ -1520,6 +1546,8 @@ worker.onmessage = async ({ data: m }) => {
     }
   } else if (m.kind === 'screen') {
     command(m.key)
+  } else if (m.kind === 'bio') {
+    bio(m.data)
   } else if (m.kind === 'registry') {
     book = m.book
     if (m.screen === 'desk') deskPanel(m.id, m.notice)
@@ -1902,6 +1930,7 @@ function atlas() {
       button('borders', camera.borders ? 'إخفاء الحدود' : 'إظهار الحدود') +
       button('council', 'مجلس القرى') +
       '</div>' +
+      (w.lives ? button('bio:0', 'قصة سليم النجار', pic('people') + 'قصة سليم النجار', 'agency') : '') +
       (w.espionage ? bureau(-1) : '') +
       (w.intrigue
         ? '<div class="courtNav">' +
@@ -2380,6 +2409,10 @@ function marriagePanel(id: number) {
 }
 
 const starts: Record<string, [string, number, string?, string?]> = {
+  love8: ['حب وطلاق', 12, 'bio:19'],
+  learn8: ['من الطفولة إلى العمل', 80, 'bio:122'],
+  inherit8: ['ميراث العائلة', 80, 'bio:2'],
+  witness8: ['شاهد على المعركة', 220, 'bio:138'],
   spy7: ['كشف المؤامرة', 129, 'intel:0'],
   catch7: ['القبض على جاسوس', 132, 'intel:1'],
   army7: ['تحرّكات الجيوش', 145, 'intel:0'],
@@ -2390,9 +2423,15 @@ const starts: Record<string, [string, number, string?, string?]> = {
   war6: ['تمويل أمير', 123, 'patrons:2', 'valley-2'],
   patrons6: ['حرب بالوكالة', 139, 'court:5', 'dawn-1'],
 }
+function scenarios8() {
+  return Object.entries(starts)
+    .filter(([key]) => key.endsWith('8'))
+    .map(([key, [name, d]]) => button(key, name + ' • اليوم ' + (d + 1)))
+    .join('')
+}
 function scenarios(spies = false) {
   return Object.entries(starts)
-    .filter(([key]) => key.endsWith('7') === spies)
+    .filter(([key]) => !key.endsWith('8') && key.endsWith('7') === spies)
     .map(([key, [name, d]]) => button(key, name + ' • اليوم ' + (d + 1)))
     .join('')
 }
@@ -2400,7 +2439,13 @@ function scenario(key: string, linked = false) {
   const [, days, screen, seed] = starts[key] ?? ['', 0]
   reload()
   tell('new', {
-    config: key.endsWith('7') ? { ...courts, espionage: true } : seed ? { ...courts, seed } : courts,
+    config: key.endsWith('8')
+      ? { ...courts, espionage: true, lives: true }
+      : key.endsWith('7')
+        ? { ...courts, espionage: true }
+        : seed
+          ? { ...courts, seed }
+          : courts,
     days,
     screen,
     linked,
@@ -2984,4 +3029,91 @@ function intelPanel(id: number) {
         .join('') || '<p>في انتظار أول تقرير.</p>'),
   )
   el('seat7').onchange = () => intelPanel(+val('seat7'))
+}
+
+function bio({ p, links, names }: ReturnType<typeof profile>) {
+  const l = p.life!
+  const link = (id: number | undefined, title = '') =>
+    id === undefined ? '' : button('bio:' + id, title + names[id], undefined, 'relative8')
+  const group = (label: string, ids: number[]) =>
+    ids.length
+      ? '<div class="ties8"><b>' + label + '</b>' + ids.map((i) => link(i)).join('') + '</div>'
+      : ''
+  const status = w.towns.some((v) => v.throne?.king === p.id)
+    ? 'على العرش'
+    : l.captain
+      ? 'قائد حملة'
+      : l.reputation >= 75
+        ? 'من وجهاء البلدة'
+        : l.assets >= 100
+          ? 'ميسور الحال'
+          : p.age < 16
+            ? 'ناشئ'
+            : 'من الأهالي'
+  const traits = Object.entries(labels)
+    .map(([k, title]) => {
+      const n = l.traits[k as keyof typeof labels]
+      return (
+        '<div>' + title + '<b>' + n + '</b><meter min="0" max="100" value="' + n + '"></meter></div>'
+      )
+    })
+    .join('')
+  show(
+    pic('people') + p.name,
+    '<div class="story8"><div class="lead8"><b>' +
+      jobs[p.job] +
+      ' • ' +
+      p.age +
+      ' سنة • ' +
+      w.towns[p.home].name +
+      '</b><p>' +
+      (p.hp
+        ? (l.sick ? 'مريض • ' + l.sick + ' أيام متبقية' : 'الصحة ' + p.hp + '٪') + ' • ' + status
+        : 'توفي ' + p.death?.cause) +
+      ' · ' +
+      (p.male ? 'ذكر' : 'أنثى') +
+      '</p>' +
+      (p.hp ? button('person:' + p.id, 'تتبّع على الخريطة') : '') +
+      button('tree:' + p.id, 'شجرة النسب') +
+      '</div>' +
+      (l.grudge !== undefined
+        ? '<p class="grudge8">ذكرى الثأر • جيش ' +
+          w.towns[l.grudge].name +
+          ' قتل أحد والديّ أمامي. تؤثر الذكرى في اختياري للحرس والقتال.</p>'
+        : '') +
+      '<div class="facts8">' +
+      item('الممتلكات', l.assets) +
+      item('السمعة', l.reputation + '/100') +
+      item('التعليم', l.study + '٪') +
+      item('الخبرة', l.experience) +
+      item('المهارة', p.skill + '/10') +
+      item('الأبناء', links.length) +
+      '</div>' +
+      (p.hp ? '<p class="intent8">' + p.goal + ' • ' + p.reason + '</p>' : '') +
+      '<h3>العائلة والعلاقات</h3>' +
+      link(p.father, 'الأب • ') +
+      link(p.mother, 'الأم • ') +
+      link(p.spouse, p.male ? 'الزوجة • ' : 'الزوج • ') +
+      (l.love !== p.spouse ? link(l.love, 'الحب • ') : '') +
+      group('الأبناء', links) +
+      group('الأصدقاء', l.friends) +
+      group('الخصوم', l.foes) +
+      '<details open><summary>الصفات الشخصية</summary><div class="traits8">' +
+      traits +
+      '</div></details>' +
+      '<h3>ذكرياتي</h3>' +
+      l.diary
+        .map(
+          (d) =>
+            '<div class="note8"><small>يوم ' +
+            d.date +
+            '</small><span>' +
+            d.text +
+            '</span>' +
+            link(d.who) +
+            '</div>',
+        )
+        .join('') +
+      '</div>',
+  )
 }

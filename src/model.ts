@@ -157,6 +157,7 @@ export type Config = {
   crowns?: boolean
   feuds?: boolean
   intrigue?: boolean
+  lives?: boolean
   espionage?: boolean
 }
 export const initial = { seed: 'wadi-42', big: false }
@@ -210,6 +211,7 @@ export type Town = {
   short: number
 }
 export type Person = {
+  life?: import('./life').Life
   death?: { tick: number; cause: string }
   unions?: { person: number; since: number }[]
   houseId?: number
@@ -375,7 +377,10 @@ export function milestone(w: World, at: number, text: string, icon: string) {
 export const royal = (w: World, p: Person) =>
   w.crowns &&
   ((w.feuds &&
-    (p.spouse !== undefined ||
+    ((p.spouse !== undefined &&
+      (!w.lives ||
+        w.towns.some((v) => v.throne?.king === p.spouse) ||
+        w.weddings?.some((m) => m.king === p.id || m.bride === p.id))) ||
       p.levy !== undefined ||
       w.towns.some((v) => v.crisis?.princes.includes(p.id)))) ||
     w.towns.some(

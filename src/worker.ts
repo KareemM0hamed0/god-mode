@@ -1,3 +1,4 @@
+import { profile } from './life'
 import { candidates, descendants, strength } from './succession'
 import { revoltPower } from './dynasty'
 import { History } from './history'
@@ -8,7 +9,7 @@ let watch = false,
   watchCrown = false
 let pendingFrame = false,
   lastFrame = 0
-let h = new History({ ...courts, espionage: true }),
+let h = new History({ ...courts, espionage: true, lives: true }),
   speed = 0,
   last = performance.now(),
   debt = 0,
@@ -109,6 +110,10 @@ onmessage = ({ data: m }) => {
     }
     const { id, t } = m
     switch (m.kind) {
+      case 'bio':
+        speed = debt = 0
+        if (h.w.people[id]?.life) postMessage({ kind: 'bio', data: profile(h.w, id) })
+        return
       case 'registry':
         speed = debt = 0
         send()

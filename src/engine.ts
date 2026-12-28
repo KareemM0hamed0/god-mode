@@ -1,3 +1,4 @@
+import { initialize, dailyLife, losses, note, parent as couple } from './life'
 import { spyOrder, spyStep } from './spies'
 import { palaceOrder, resolveSchemes, politicalStep } from './intrigue'
 import { houseOrder, houseStep, levyMove } from './succession'
@@ -7,6 +8,7 @@ import { dailyRealms } from './realms'
 import { assemble, construction, founderTask, founderMove } from './founding'
 import { battles, diplomacy, council, established, enemies, militaryMove } from './diplomacy'
 import {
+  jobs,
   type Person,
   type World,
   type Town,
@@ -130,6 +132,7 @@ function spawn(w: World, v: Town, job: number, parent = -1) {
       }
     }
   }
+  if (w.lives) initialize(w, p)
   w.people.push(p)
   return p
 }
@@ -310,6 +313,7 @@ export function decide(w: World, p: Person) {
   ][p.job]
   const value =
     36 +
+    (p.life ? (p.life.traits.drive + p.life.traits.greed - 100) / 12 - (p.life.sick ? 18 : 0) : 0) +
     p.skill -
     dist(w, p.at, work) / 3 +
     (p.job === 1 && v.grain < 3 * v.pop ? 22 : 0) +
@@ -332,7 +336,8 @@ export function decide(w: World, p: Person) {
         p.skill +
         ' • المسافة ' +
         dist(w, p.at, work) +
-        (p.job === 1 && v.grain < 3 * v.pop ? ' • نقص الحبوب' : ''),
+        (p.job === 1 && v.grain < 3 * v.pop ? ' • نقص الحبوب' : '') +
+        (p.life ? ' • الطموح ' + p.life.traits.drive + ' • الجشع ' + p.life.traits.greed : ''),
     ],
     [4, p.at, 0, 'انتظار', 'لا توجد مهمة متاحة'],
   ]
@@ -361,6 +366,15 @@ function perform(w: World, p: Person) {
   }
   if (p.task === 2) p.energy = 100
   if (p.task !== 3) return
+  if (p.life && p.job !== 5) {
+    const l = p.life
+    l.experience++
+    if (l.experience % 20 === 0) {
+      l.assets++
+      l.reputation = Math.min(100, l.reputation + 1)
+    }
+    if (l.experience % (50 - Math.floor(l.traits.wit / 4)) === 0) p.skill = Math.min(10, p.skill + 1)
+  }
   switch (p.job) {
     case 0:
       market(w, p, v)
@@ -473,8 +487,18 @@ function live(w: World, p: Person) {
     if (p.age >= lifeLimit(w, p)) return die(w, p, 'بسبب الشيخوخة')
     if (p.job === 5 && p.age >= 16) {
       p.job = 1
+      if (p.life) {
+        const l = p.life
+        p.skill = Math.min(10, p.skill + Math.floor(l.study / 25))
+        if (l.study >= 60 && l.traits.drive > 70) p.job = l.traits.greed > 60 ? 0 : 3
+        note(w, p, 'بدأت العمل • ' + jobs[p.job])
+      }
       p.task = 0
     }
+  }
+  if (p.life?.sick && w.t % 24 === 0) {
+    p.hp = Math.max(0, p.hp - (p.age >= 60 ? 13 : 6))
+    if (!p.hp) return die(w, p, 'بسبب المرض')
   }
   p.hunger++
   if (p.rations && p.hunger >= 24) {
@@ -575,9 +599,11 @@ function society(w: World) {
       v.grain > v.pop * 3 &&
       v.pop < v.houses.length * (w.realms && w.big ? 32 : 7)
     ) {
-      const parent = w.crowns
-        ? chooseParent(w, v)
-        : w.people.find((p) => p.hp && p.home === v.id && p.age >= 18)
+      const parent = w.lives
+        ? couple(w, v)
+        : w.crowns
+          ? chooseParent(w, v)
+          : w.people.find((p) => p.hp && p.home === v.id && p.age >= 18)
       if (parent) {
         const p = spawn(w, v, 5, parent.id)
         v.pop++
@@ -593,7 +619,13 @@ function society(w: World) {
           nextStep(w, v.at, b.at) >= 0,
       )
       const p = w.people.find(
-        (p) => p.hp && p.home === v.id && p.job === 4 && p.duty === undefined && !royal(w, p),
+        (p) =>
+          p.hp &&
+          p.home === v.id &&
+          p.job === 4 &&
+          p.duty === undefined &&
+          (!w.lives || p.spouse === undefined) &&
+          !royal(w, p),
       )
       if (p && dest) {
         p.home = dest.id
@@ -813,6 +845,10 @@ export function step(w: World, commands: Action[] = []) {
   for (const p of w.people) live(w, p)
   if (w.frontier) battles(w)
   if (w.intrigue) resolveSchemes(w, (p, cause) => die(w, p, cause))
+  if (w.lives && w.t % 24 === 0) {
+    losses(w)
+    dailyLife(w)
+  }
   if (w.crowns) updateCrowns(w)
   if (w.t % 24 === 0) society(w)
   if (w.crowns) {

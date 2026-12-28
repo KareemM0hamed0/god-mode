@@ -1,3 +1,4 @@
+import { lead, rankGuard } from './life'
 import { sameFlag, claim, standing } from './realms'
 import {
   type World,
@@ -65,7 +66,7 @@ function sendAid(w: World, l: Link, donor: Town, b: Town) {
 }
 function enlist(w: World, l: Link, v: Town, n: number, attacking: boolean) {
   const party = available(w, v)
-    .sort((a, b) => b.skill - a.skill || a.id - b.id)
+    .sort((a, b) => rankGuard(b, l.pact!.war!.to) - rankGuard(a, l.pact!.war!.to) || a.id - b.id)
     .slice(0, n)
   const supply = w.big ? 6 : 3
   const ids: number[] = []
@@ -74,6 +75,7 @@ function enlist(w: World, l: Link, v: Town, n: number, attacking: boolean) {
     v.grain -= supply
     w.ledger[0] -= supply
     p.rations += supply
+    if (w.lives && attacking && !ids.length) lead(w, p, l.pact!.war!.to)
     p.duty = w.links.indexOf(l)
     p.wait = 0
     p.task = 11
@@ -226,7 +228,20 @@ export function battles(w: World) {
     const defenders = [...guards(w, b.id), ...war.support.map((i) => w.people[i])].filter(
       (p) => p.hp && dist(w, p.at, b.at) <= 5,
     )
-    const power = (fighters: Person[]) => fighters.reduce((s, p) => s + ((6 + p.skill) * p.hp) / 100, 0)
+    const power = (fighters: Person[]) =>
+      fighters.reduce(
+        (s, p) =>
+          s +
+          ((6 +
+            p.skill +
+            (p.life
+              ? (p.life.traits.bravery - 50) / 50 +
+                (p.life.grudge === (p.home === a.id ? b.id : a.id) ? 2 : 0)
+              : 0)) *
+            p.hp) /
+            100,
+        0,
+      )
     const attack = power(local) * (0.9 + rand(w) * 0.3)
     const defense = power(defenders) + b.colony!.fort * 2
     const win = attack > defense
@@ -238,6 +253,7 @@ export function battles(w: World) {
       p.hp = Math.max(0, p.hp - 35)
       if (!p.hp) {
         w.towns[p.home].pop--
+        if (p.life) p.life.killer = win ? a.id : b.id
         if (w.intrigue) p.death = { tick: w.t, cause: 'في معركة ' + b.name }
         war.losses[win ? 1 : 0]++
         addEvent(w, p.at, 'سقط ' + p.name + ' في معركة ' + b.name, 'swords', p.id)
