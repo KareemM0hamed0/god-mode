@@ -1,3 +1,4 @@
+import { goods, uses, qty, levels, plans, buildings, units, currency, fx, has } from './civic'
 import { labels, type profile } from './life'
 import { lord, members, rank, sameFlag, stateName, standing, splitAt, expansion } from './realms'
 import { toggleBorders, rulerAt } from './view'
@@ -192,7 +193,9 @@ function toolbar(tool: Tool = 'inspect') {
           ? w.intrigue
             ? w.espionage
               ? w.lives
-                ? 'افحص أي شخص وافتح «قصة حياتي» أو جرّب «عائلات وذكريات» من عالم جديد'
+                ? w.civic
+                  ? 'اضغط التاج لفتح الاقتصاد والمدن والجيوش أو افحص شخصًا لمراجعة حسابه'
+                  : 'افحص أي شخص وافتح «قصة حياتي» أو جرّب «عائلات وذكريات» من عالم جديد'
                 : 'جرّب «كشف المؤامرة» من عالم جديد'
               : 'من عالم جديد جرّب «مؤامرات القصر» أو شغّل الزمن'
             : w.feuds
@@ -294,7 +297,9 @@ function refresh() {
               (w.intrigue
                 ? w.espionage
                   ? w.lives
-                    ? 'عصر العائلات'
+                    ? w.civic
+                      ? 'عصر المدن والتجارة'
+                      : 'عصر العائلات'
                     : 'عصر الجواسيس'
                   : 'عصر الدسائس'
                 : w.feuds
@@ -445,6 +450,14 @@ function details() {
         )
         .join('') +
       '<div class="group">' +
+      (w.civic
+        ? button(
+            'city:' + v.id,
+            'الاقتصاد والبناء والجيش',
+            pic('coin') + 'الاقتصاد والبناء والجيش',
+            'agency',
+          )
+        : '') +
       button('residents:' + v.id, 'السكان') +
       (!v.colony || v.colony.phase >= 5 ? button('field:' + v.id, 'الحقل') : '') +
       '</div>'
@@ -591,7 +604,11 @@ function help() {
               : 'دليل عصر التأسيس',
       (w.espionage
         ? (w.lives
-            ? '<h3>قصة حياتي</h3><p>افحص شخصًا ثم افتح قصة حياتي. اضغط اسمًا لتنتقل إلى سيرته حتى بعد وفاته. تتأثر القرارات بالطباع وبالعلاقات والخبرات. كل أربعة أيام تعادل سنة عمرية. الممتلكات وحدات شخصية مستقلة عن خزينة القرية.</p>'
+            ? '<h3>قصة حياتي</h3><p>افحص شخصًا ثم افتح قصة حياتي. اضغط اسمًا لتنتقل إلى سيرته حتى بعد وفاته. تتأثر القرارات بالطباع وبالعلاقات والخبرات. كل أربعة أيام تعادل سنة عمرية. ' +
+              (w.civic
+                ? 'افتح الاقتصاد من التاج لمراجعة دخل السكان والمصارف ومشاريع المدن والحملات.'
+                : 'الممتلكات وحدات شخصية مستقلة عن خزينة القرية.') +
+              '</p>'
             : '') +
           '<h3>ديوان الجواسيس</h3><p>اضغط التاج ثم ديوان الجواسيس. يرسل الملك عملاءه تلقائيًا. اضغط تقرير الجيش لرؤية موقعه وقت الرصد. يمكنك سحب العميل عند كشفه أو القبض عليه من البلاط الآخر.</p>'
         : '') +
@@ -1050,6 +1067,10 @@ async function command(s: string) {
         'إنشاء عالم',
         '<p>سيحلّ العالم الجديد محل الجلسة الحالية. يظل الحفظ اليدوي متاحًا.</p><label>بذرة الخريطة</label><input id="seed" maxlength="60" placeholder="اتركه فارغًا لبذرة عشوائية"><label><input type="checkbox" id="big" checked> عالم كبير • 1000 شخص في 4 جماعات</label><div class="group">' +
           button('generate', 'إنشاء العالم', 'إنشاء العالم', 'primary') +
+          button('age11', 'عصر المدن والتجارة • من البداية') +
+          '</div><h3>الاقتصاد والمدن والجيوش • 9–11</h3><div class="group">' +
+          modernScenes() +
+          '</div><h3>العوالم السابقة</h3><div class="group">' +
           button('age8', 'عصر العائلات • من البداية') +
           '</div><h3>عائلات وذكريات • الإصدار 8</h3><div class="group">' +
           scenarios8() +
@@ -1084,6 +1105,19 @@ async function command(s: string) {
           button('restart', 'إعادة وادي الجسر') +
           '</div>',
       )
+      break
+    case 'city':
+      cityPanel(id, +j || 0)
+      break
+    case 'policy':
+      tell('act', { action: { tool: 'policy', at: id, decision: j, value: +k } })
+      break
+    case 'age11':
+    case 'trade9':
+    case 'bank9':
+    case 'build10':
+    case 'siege11':
+      scenario(key)
       break
     case 'bio':
       tell('bio', { id })
@@ -1144,6 +1178,7 @@ async function command(s: string) {
                 ...courts,
                 espionage: true,
                 lives: true,
+                civic: true,
                 seed: val('seed').trim() || 'land-' + Date.now().toString(36),
                 big: (el('big') as HTMLInputElement).checked,
               }
@@ -1244,7 +1279,7 @@ async function command(s: string) {
       for (let i = 0; i < people.length; i += 4)
         if (people[i] >= 0 && people[i + 2] === id)
           list += button(
-            'person:' + i / 4,
+            (w.civic ? 'bio:' : 'person:') + i / 4,
             'شخص ' + (1 + i / 4),
             pic('people') + ' شخص ' + (1 + i / 4) + '<b>' + jobs[people[i + 1]] + '</b>',
             'item',
@@ -1461,6 +1496,11 @@ root.onpointerup = (e) => {
     inspectPerson(id)
     return
   }
+  const site = w.towns.find((t) => t.city?.project?.at === at || t.city?.sites.some((s) => s.at === at))
+  if (site) {
+    cityPanel(site.id, 1)
+    return
+  }
   const v = w.towns.find((t) => dist(w, at, t.at) < 3 || t.houses.includes(at))
   if (v) {
     choose(v.id)
@@ -1489,6 +1529,7 @@ worker.onmessage = async ({ data: m }) => {
       intrigue: false,
       espionage: false,
       lives: false,
+      civic: false,
       agents: undefined,
       reports: undefined,
       schemes: undefined,
@@ -1930,6 +1971,9 @@ function atlas() {
       button('borders', camera.borders ? 'إخفاء الحدود' : 'إظهار الحدود') +
       button('council', 'مجلس القرى') +
       '</div>' +
+      (w.civic
+        ? button('city:0', 'الاقتصاد والمدن والجيوش', pic('coin') + 'الاقتصاد والمدن والجيوش', 'agency')
+        : '') +
       (w.lives ? button('bio:0', 'قصة سليم النجار', pic('people') + 'قصة سليم النجار', 'agency') : '') +
       (w.espionage ? bureau(-1) : '') +
       (w.intrigue
@@ -2409,6 +2453,10 @@ function marriagePanel(id: number) {
 }
 
 const starts: Record<string, [string, number, string?, string?]> = {
+  trade9: ['السوق والقوافل', 40, 'city:0:0'],
+  bank9: ['الائتمان والإفلاس', 80, 'city:0:0'],
+  build10: ['مدينة قيد البناء', 60, 'city:0:1'],
+  siege11: ['قيادة الحملة', 15, 'city:0:2'],
   love8: ['حب وطلاق', 12, 'bio:19'],
   learn8: ['من الطفولة إلى العمل', 80, 'bio:122'],
   inherit8: ['ميراث العائلة', 80, 'bio:2'],
@@ -2423,6 +2471,12 @@ const starts: Record<string, [string, number, string?, string?]> = {
   war6: ['تمويل أمير', 123, 'patrons:2', 'valley-2'],
   patrons6: ['حرب بالوكالة', 139, 'court:5', 'dawn-1'],
 }
+function modernScenes() {
+  return Object.entries(starts)
+    .filter(([k]) => /(9|10|11)$/.test(k))
+    .map(([k, [s, d]]) => button(k, s + ' • اليوم ' + (d + 1)))
+    .join('')
+}
 function scenarios8() {
   return Object.entries(starts)
     .filter(([key]) => key.endsWith('8'))
@@ -2431,7 +2485,7 @@ function scenarios8() {
 }
 function scenarios(spies = false) {
   return Object.entries(starts)
-    .filter(([key]) => !key.endsWith('8') && key.endsWith('7') === spies)
+    .filter(([key]) => key.endsWith(spies ? '7' : '6'))
     .map(([key, [name, d]]) => button(key, name + ' • اليوم ' + (d + 1)))
     .join('')
 }
@@ -2439,13 +2493,15 @@ function scenario(key: string, linked = false) {
   const [, days, screen, seed] = starts[key] ?? ['', 0]
   reload()
   tell('new', {
-    config: key.endsWith('8')
-      ? { ...courts, espionage: true, lives: true }
-      : key.endsWith('7')
-        ? { ...courts, espionage: true }
-        : seed
-          ? { ...courts, seed }
-          : courts,
+    config: /(9|10|11)$/.test(key)
+      ? { ...courts, espionage: true, lives: true, civic: true }
+      : key.endsWith('8')
+        ? { ...courts, espionage: true, lives: true }
+        : key.endsWith('7')
+          ? { ...courts, espionage: true }
+          : seed
+            ? { ...courts, seed }
+            : courts,
     days,
     screen,
     linked,
@@ -3083,6 +3139,7 @@ function bio({ p, links, names }: ReturnType<typeof profile>) {
         : '') +
       '<div class="facts8">' +
       item('الممتلكات', l.assets) +
+      (w.civic ? account(p) : '') +
       item('السمعة', l.reputation + '/100') +
       item('التعليم', l.study + '٪') +
       item('الخبرة', l.experience) +
@@ -3116,4 +3173,280 @@ function bio({ p, links, names }: ReturnType<typeof profile>) {
         .join('') +
       '</div>',
   )
+}
+
+function account(p: Person) {
+  const f = p.wallet,
+    v = w.towns[p.home]
+  return (
+    item('الرصيد المحلي', ((p.life!.assets * fx(w, v)) / 100).toFixed(1) + ' ' + currency(w, v)) +
+    item('الدخل الإجمالي', f?.earned ?? 0) +
+    item('ضريبة الدخل', f?.tax ?? 0) +
+    item('مشتريات الطعام', f?.spent ?? 0) +
+    item('الدين', f?.owe ? f.owe + ' • يوم ' + day(f.due) : 0) +
+    item('مرات الإفلاس', f?.defaults ?? 0) +
+    (f?.unit !== undefined ? item('الفصيل', units[f.unit]) : '') +
+    (f?.jail !== undefined ? item('أسير في', w.towns[f.jail].name) : '') +
+    (p.hp &&
+    p.age >= 18 &&
+    f?.jail === undefined &&
+    (v.city?.bank ?? 0) >= 20 &&
+    !f?.owe &&
+    (f?.defaults ?? 0) < 2
+      ? button(
+          'policy:' + p.home + ':credit:' + p.id,
+          'اقتراض 20 • ردّ ' + (has(v, 7) ? 21 : 23) + ' بعد 10 أيام',
+        )
+      : '') +
+    button('city:' + v.id, 'سوق ' + v.name)
+  )
+}
+function cityPanel(id: number, tab: number) {
+  const v = w.towns[id],
+    c = v?.city
+  if (!c) return show('دار المجلس', 'يبدأ النشاط بعد تأسيس القرية.')
+  const order = (action: string, n: number, label: string, active = false) =>
+    button('policy:' + id + ':' + action + ':' + n, label, label, active ? 'primary' : 'sub')
+  const person = (i: number, text: string) => button('bio:' + i, text)
+  const chips = (key: string, n: number, opts: number[]) =>
+    '<div class="options11">' + opts.map((i) => order(key, i, i + '٪', i === n)).join('') + '</div>'
+  const stats = (pairs: [string, string | number][]) =>
+    '<div class="stats11">' +
+    pairs.map(([k, x]) => '<div><small>' + k + '</small><strong>' + x + '</strong></div>').join('') +
+    '</div>'
+  const project = c.project
+  const attacks = w.links.flatMap((l) => (l.pact?.war ? [l.pact.war] : []))
+  const tabs = ['السوق', 'العمران', 'الجيش']
+  const prefix =
+    '<section class="desk11"><select aria-label="اختر المدينة" id="place11">' +
+    w.towns
+      .map(
+        (t) =>
+          '<option value="' +
+          t.id +
+          '" ' +
+          (v === t ? 'selected' : '') +
+          '>' +
+          t.name +
+          ' • ' +
+          levels[t.city?.level ?? 0] +
+          '</option>',
+      )
+      .join('') +
+    '</select><nav>' +
+    tabs.map((s, i) => button('city:' + id + ':' + i, s, s, i === tab ? 'primary' : 'sub')).join('') +
+    '</nav>'
+  let body = ''
+  if (!tab) {
+    body =
+      stats([
+        ['الخزينة بالذهب', v.money],
+        ['تغيّر السلة اليومي', c.inflation + '٪'],
+        ['صفقات الموارد', c.trades],
+      ]) +
+      '<p>كل 100 ذهب = ' +
+      fx(w, v) +
+      ' ' +
+      currency(w, v) +
+      ' • ' +
+      (c.bankrupt ? 'الخزينة مفلسة' : 'أجور متأخرة ' + c.arrears + ' دفعات') +
+      '</p>' +
+      '<div class="market11"><b>المورد</b><b>المخزون</b><b>السعر المحلي</b>' +
+      goods
+        .map(
+          (g, i) =>
+            '<span>' +
+            g +
+            (c.cartel === i ? ' • احتكار' : '') +
+            '<small>' +
+            uses[i] +
+            '</small></span><span>' +
+            qty(v, i) +
+            '</span><strong>' +
+            ((c.prices[i] * fx(w, v)) / 100).toFixed(1) +
+            '</strong>',
+        )
+        .join('') +
+      '</div>' +
+      '<h3>ضرائب الأجور • المحصّل ' +
+      c.income +
+      '</h3>' +
+      chips('tax', c.tax, [0, 15, 35]) +
+      '<h3>الجمارك • المحصّل ' +
+      c.customs +
+      '</h3>' +
+      chips('tariff', c.tariff, [0, 10, 40]) +
+      '<p>رفع الرسوم قد يدفع التجار للتهريب. صفقات السوق السوداء ' +
+      c.shadow +
+      '</p>' +
+      '<h3>المصرف والأسر</h3>' +
+      stats([
+        ['الاحتياطي', c.bank],
+        ['قروض مستحقة', c.loans],
+        ['ديون مشطوبة', c.bad],
+        ['أقل من 20', c.poor],
+        ['متوسط الثروة', c.average],
+        ['100 فأكثر', c.rich],
+      ]) +
+      '<p>الأجور كل 3 أيام. افتح قصة أي شخص بالغ لطلب قرض لمدة 10 أيام. تُسدد الديون قبل توزيع الميراث.</p>' +
+      button('residents:' + id, 'حسابات السكان') +
+      button('council', 'مجلس القرى') +
+      '<h3>العقوبات التجارية</h3><div class="options11">' +
+      w.towns
+        .filter((b) => b !== v)
+        .map((b) =>
+          order(
+            'ban',
+            b.id,
+            (c.bans.includes(b.id) ? 'رفع الحظر عن ' : 'حظر ') + b.name,
+            c.bans.includes(b.id),
+          ),
+        )
+        .join('') +
+      '</div>' +
+      '<h3>قوافل الموارد</h3>' +
+      (c.routes.map((r) => button('goto:' + r.at, r.name + ' ← ' + w.towns[r.to].name)).join('') ||
+        '<p>لا توجد شحنات عند آخر جرد.</p>') +
+      '<h3>أسواق العالم • مقابل 100 ذهب</h3>' +
+      w.towns
+        .map((t) =>
+          button(
+            'city:' + t.id,
+            t.name +
+              ' • ' +
+              fx(w, t) +
+              ' ' +
+              currency(w, t) +
+              ' • قمح ' +
+              (((t.city?.prices[8] ?? t.price) * fx(w, t)) / 100).toFixed(1) +
+              ' • ' +
+              (t.city?.trades ?? 0) +
+              ' صفقة',
+            undefined,
+            'report7',
+          ),
+        )
+        .join('')
+  } else if (tab === 1) {
+    body =
+      stats([
+        ['المرحلة', levels[c.level]],
+        ['البناؤون', c.workers],
+        ['المشروعات', c.sites.length + '/' + buildings.length],
+      ]) +
+      '<p>منازل ' +
+      v.houses.length +
+      ' • خشب ' +
+      v.wood +
+      ' • حجر ' +
+      v.stone +
+      ' • حديد ' +
+      c.stock[0] +
+      ' • طاقة ' +
+      c.energy +
+      '</p>' +
+      (project
+        ? '<div class="work11"><b>' +
+          buildings[project.kind] +
+          ' • ' +
+          project.done +
+          ' / ' +
+          project.need +
+          '</b><progress value="' +
+          project.done +
+          '" max="' +
+          project.need +
+          '"></progress>' +
+          button('goto:' + project.at, 'موقع البناء') +
+          '</div>'
+        : '<p>' +
+          (c.sites.length === buildings.length ? 'اكتملت المشروعات' : 'بانتظار العمال والمواد') +
+          '</p>') +
+      '<h3>المشروع التالي • ' +
+      (c.priority === undefined ? 'اختيار السكان' : buildings[c.priority]) +
+      '</h3><p>اختر الأولوية بعد المشروع الحالي. يحتاج كل مشروع وحدة حديد والخشب والحجر الموضحين بالترتيب.</p><div class="works11">' +
+      buildings
+        .map((s, i) => {
+          const site = c.sites.find((q) => q.kind === i)
+          return site
+            ? button('goto:' + site.at, '✓ ' + s, undefined, 'finished11')
+            : project?.kind === i
+              ? button('goto:' + project.at, s + ' • قيد البناء')
+              : order(
+                  'build',
+                  i,
+                  s + ' • ' + (2 + Math.floor(i / 6)) + ' / ' + (3 + (i % 5)),
+                  c.priority === i,
+                )
+        })
+        .join('') +
+      '</div>'
+  } else {
+    body =
+      stats([
+        ['الأسوار', v.colony?.fort ?? 0],
+        ['السفن', c.ships],
+        ['الأسرى', c.prisoners],
+      ]) +
+      (c.governor === undefined ? '' : person(c.governor, 'الحاكم المعيّن')) +
+      (c.resistance ? '<p>مقاومة محلية • ' + c.resistance + ' أيام</p>' : '') +
+      '<h3>خطة الهجوم</h3><div class="options11">' +
+      plans.map((s, i) => order('plan', i, s, i === c.plan)).join('') +
+      '</div><p>الالتفاف يحتاج مجموعة، والكمين يستفيد من الأشجار. يزداد ضغط الحصار مع الجولات، والاقتحام أسرع وأعلى كلفة للمعنويات.</p>' +
+      (c.prisoners ? order('release', 0, 'إطلاق جميع الأسرى') : '') +
+      '<h3>الجبهات النشطة</h3>' +
+      (attacks
+        .map((a) => {
+          const f = a.front
+          return (
+            '<div class="work11"><b>' +
+            w.towns[a.from].name +
+            ' تهاجم ' +
+            w.towns[a.to].name +
+            '</b>' +
+            (f
+              ? stats([
+                  ['المعنويات', f.morale + '٪'],
+                  ['الإمداد', f.line ? 'متصل' : 'مقطوع'],
+                  ['الجولة', a.round],
+                ]) +
+                person(f.leader, 'قائد الحملة') +
+                button('goto:' + w.towns[a.to].at, 'موقع المعركة') +
+                (a.from === id
+                  ? order('deal', a.to, f.offer ? 'العرض قيد النظر' : 'عرض استسلام آمن')
+                  : '') +
+                '<p>' +
+                plans[f.plan] +
+                ' • ' +
+                (f.regroup ? 'إعادة تجمّع' : 'تقدّم') +
+                ' • خسائر ' +
+                a.losses.join(' / ') +
+                '</p>'
+              : '<p>حشد القوات</p>') +
+            (f?.roster ?? [])
+              .map((q, j) =>
+                person(
+                  q.id,
+                  'كتيبة ' + (1 + Math.floor(j / 3)) + ' • ' + q.name + ' • ' + units[q.unit],
+                ),
+              )
+              .join('') +
+            '</div>'
+          )
+        })
+        .join('') || '<p>لا توجد معارك حاليًا.</p>') +
+      button('council', 'مجلس الحرب والسلام') +
+      '<p>التشكيلات المتاحة حسب الموارد • ' +
+      units.join('، ') +
+      '</p>'
+  }
+  show(
+    pic(tab === 0 ? 'coin' : tab === 1 ? 'house' : 'swords') + 'مجلس ' + v.name,
+    prefix +
+      body +
+      '<h3>سجل المدينة</h3>' +
+      c.news.map((s) => '<p class="record11">' + s + '</p>').join('') +
+      '</section>',
+  )
+  el('place11').onchange = () => cityPanel(+val('place11'), tab)
 }

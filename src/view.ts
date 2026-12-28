@@ -387,6 +387,66 @@ function repaint(now: number) {
   layer.position.set(cx * resolution, cy * resolution)
   layer.scale.set(z * resolution)
   let num = 0
+  // The overlay sits below people so construction never hides a worker.
+  if (w.civic)
+    for (const v of w.towns) {
+      const town = v.city
+      if (!town) continue
+      const ink = '#243137',
+        stone = '#e5caa1',
+        roof = colors[lord(v)] ?? '#aa553d'
+      for (const s of town.sites) {
+        const [x, y] = xy(w, s.at),
+          k = s.kind
+        if (k === 19 && w.terrain[s.at] === 1) continue
+        if (k === 15 || k === 6) {
+          b(x - 8, y - 3, 16, 6, ink)
+          b(x - 8, y - 2, 16, 4, k === 15 ? '#50b6de' : '#cfb580')
+          for (const i of [-5, 1, 6]) b(x + i, y - 2, 1, 4, '#f3de98')
+          continue
+        }
+        o(x, y + 4, 9, 3, '#27342370')
+        if (k === 10 || k === 11) {
+          for (let i = -8; i < 9; i += 4) b(x + i, y - 3, 3, 8, '#965634')
+          b(x - 8, y - 3, 16, 2, ink)
+          b(x - 1, y - 13, 2, 11, ink)
+          for (let i = 0; i < 6; i++) b(x + 1, y - 12 + i, 1 + i, 1, '#fff3c7')
+          continue
+        }
+        const h = [5, 8, 17, 20].includes(k) ? 16 : 10
+        b(x - 7, y + 5 - h, 15, h, ink)
+        b(x - 6, y + 6 - h, 13, h - 2, k === 9 || k === 1 ? '#ae7451' : stone)
+        b(x + 3, y + 6 - h, 4, h - 2, '#a07c64')
+        b(x - 2, y - 1, 4, 6, ink)
+        if ([5, 8, 14].includes(k)) {
+          b(x - 8, y + 3 - h, 17, 4, ink)
+          for (let i = -7; i <= 6; i += 5) b(x + i, y + 1 - h, 3, 5, '#c6c7b8')
+        } else {
+          for (let i = 0; i < 6; i++) {
+            b(x - 8 + i, y + 6 - h - i, 17 - 2 * i, 1, ink)
+            b(x - 7 + i, y + 5 - h - i, 15 - 2 * i, 1, k === 20 ? '#ffce60' : roof)
+          }
+        }
+        if (k === 0)
+          for (let i = 0; i < 5; i++) b(x - 7 + i * 3, y - 4, 3, 4, i % 2 ? '#de7454' : '#ffe3a3')
+        else if (k === 4) {
+          b(x - 1, y - 7, 3, 6, '#c53732')
+          b(x - 3, y - 5, 7, 2, '#c53732')
+        } else if (k === 9 || k === 1) {
+          b(x + 3, y - 14, 4, 10, ink)
+          o(x + 5, y - 16 - (Math.floor(motion / 300) % 4), 3, 2, '#ebead595')
+        } else for (const i of [-5, 4]) b(x + i, y + 8 - h, 2, 3, '#584d48')
+        if (k === 17 || k === 20) b(x, y - h - 6, 2, 7, '#ffd66c')
+      }
+      if (town.project) {
+        const s = town.project,
+          [x, y] = xy(w, s.at)
+        for (const i of [-7, 0, 7]) b(x + i, y - 10, 2, 15, '#75442e')
+        for (let i = 0; i <= (s.done / s.need) * 3; i++) b(x - 8, y + 3 - i * 4, 18, 2, '#e3b674')
+        b(x - 9, y + 6, 19, 4, ink)
+        b(x - 8, y + 7, (17 * s.done) / s.need, 2, '#96e297')
+      }
+    }
   const kings = new Set(w.towns.map((t) => t.throne?.king))
   const density = new Map<number, number>()
   for (let i = 0; i < positions.length; i += 4) {

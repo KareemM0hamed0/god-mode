@@ -2216,3 +2216,94 @@ button.relative:hover {
     grid-template-columns: 1fr;
   }
 }
+.desk11 select,
+.desk11 nav {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  margin: 10px 0;
+}
+.desk11 select {
+  background: #152b31;
+  color: #ffe2a1;
+  padding: 10px;
+  border-radius: 7px;
+}
+.desk11 nav button,
+.options11 button {
+  flex: 1;
+}
+.options11 {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.stats11,
+.market11,
+.works11 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.stats11 div,
+.work11,
+.record11 {
+  padding: 10px;
+  border: 1px solid #385054;
+  border-radius: 9px;
+  background: #15272e;
+}
+.stats11 strong,
+.market11 strong {
+  display: block;
+  color: #f7d88c;
+  font-size: 17px;
+}
+.desk11 small {
+  display: block;
+  color: #96bdb8;
+  font-size: 12px;
+}
+.market11 {
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 0;
+  background: #112027;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.market11 > * {
+  padding: 7px;
+  border-bottom: 1px solid #ffffff12;
+  align-content: center;
+}
+.market11 b {
+  background: #274243;
+  font-size: 13px;
+}
+.works11 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.finished11 {
+  background: #183732;
+  color: #92e1bd;
+  border: 1px solid #2c6359;
+  border-radius: 7px;
+  padding: 8px;
+}
+.work11 progress {
+  display: block;
+  width: 100%;
+  accent-color: #61cbb2;
+  margin: 10px 0;
+}
+.work11 {
+  margin: 10px 0;
+}
+.work11 button {
+  margin: 3px;
+}
+.desk11 .record11 {
+  font-size: 13px;
+  margin: 5px 0;
+}

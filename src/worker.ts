@@ -9,7 +9,7 @@ let watch = false,
   watchCrown = false
 let pendingFrame = false,
   lastFrame = 0
-let h = new History({ ...courts, espionage: true, lives: true }),
+let h = new History({ ...courts, espionage: true, lives: true, civic: true }),
   speed = 0,
   last = performance.now(),
   debt = 0,
@@ -70,7 +70,7 @@ function send() {
             ? -3
             : -4
           : p.duty === undefined
-            ? p.cargo
+            ? (p.wallet?.lot?.n ?? p.cargo)
             : w.links[p.duty].pact?.war?.from === p.home
               ? -1
               : -2,
@@ -202,6 +202,21 @@ onmessage = ({ data: m }) => {
     )
       save(true)
     send()
+    if (m.kind === 'act' && m.action.tool === 'policy')
+      postMessage({
+        kind: 'screen',
+        key:
+          m.action.decision === 'credit'
+            ? 'bio:' + m.action.value
+            : 'city:' +
+              m.action.at +
+              ':' +
+              (['plan', 'release', 'deal'].includes(m.action.decision)
+                ? 2
+                : m.action.decision === 'build'
+                  ? 1
+                  : 0),
+      })
     if (m.kind === 'act' && m.action.tool === 'spy')
       postMessage({ kind: 'screen', key: 'intel:' + m.action.at })
     if (m.kind === 'new' && m.screen) postMessage({ kind: 'screen', key: m.screen })

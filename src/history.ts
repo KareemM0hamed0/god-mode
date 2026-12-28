@@ -134,21 +134,23 @@ export class History {
   }
   save(): Save {
     return {
-      version: this.config.lives
-        ? 8
-        : this.config.espionage
-          ? 7
-          : this.config.intrigue
-            ? 6
-            : this.config.feuds
-              ? 5
-              : this.config.crowns
-                ? 4
-                : this.config.realms
-                  ? 3
-                  : this.config.frontier
-                    ? 2
-                    : 1,
+      version: this.config.civic
+        ? 11
+        : this.config.lives
+          ? 8
+          : this.config.espionage
+            ? 7
+            : this.config.intrigue
+              ? 6
+              : this.config.feuds
+                ? 5
+                : this.config.crowns
+                  ? 4
+                  : this.config.realms
+                    ? 3
+                    : this.config.frontier
+                      ? 2
+                      : 1,
       config: this.config,
       current: this.current,
       t: this.w.t,
@@ -161,12 +163,13 @@ export class History {
     }
     const integer = (x: number, max: number) => Number.isSafeInteger(x) && x >= 0 && x <= max
     if (
-      ![1, 2, 3, 4, 5, 6, 7, 8].includes(data?.version) ||
+      ![1, 2, 3, 4, 5, 6, 7, 8, 11].includes(data?.version) ||
       data.version >= 2 !== (data.config?.frontier === true) ||
       data.version >= 3 !== (data.config?.realms === true) ||
       data.version >= 4 !== (data.config?.crowns === true) ||
       data.version >= 5 !== (data.config?.feuds === true) ||
-      (data.version === 8) !== (data.config?.lives === true) ||
+      (data.version === 11) !== (data.config?.civic === true) ||
+      data.version >= 8 !== (data.config?.lives === true) ||
       data.version >= 7 !== (data.config?.espionage === true) ||
       data.version >= 6 !== (data.config?.intrigue === true) ||
       typeof data.config?.seed !== 'string' ||
@@ -187,7 +190,8 @@ export class History {
       ...(data.version >= 5 ? { feuds: true } : {}),
       ...(data.version >= 6 ? { intrigue: true } : {}),
       ...(data.version >= 7 ? { espionage: true } : {}),
-      ...(data.version === 8 ? { lives: true } : {}),
+      ...(data.version >= 8 ? { lives: true } : {}),
+      ...(data.version === 11 ? { civic: true } : {}),
     })
     h.branches = data.branches.map((b) => {
       if (
@@ -202,31 +206,38 @@ export class History {
       let prev = 0
       for (const a of b.orders) {
         if (
-          (a.tool === 'council'
-            ? data.version < 2 ||
-              !integer(a.at, data.version >= 3 ? 119 : 5) ||
-              !integer(a.from, data.version >= 3 ? 15 : 3) ||
-              !['alliance', 'peace', 'leave', 'aid', 'raid'].includes(a.decision)
-            : a.tool === 'court'
-              ? data.version < 4 || !integer(a.at, 15) || !edicts.includes(a.decision)
-              : a.tool === 'spy'
-                ? data.version < 7 ||
-                  !integer(a.at, 15) ||
-                  !integer(a.agent, 31) ||
-                  !integer(a.to, 15) ||
-                  !['send', 'recall', 'arrest', 'release'].includes(a.decision)
-                : a.tool === 'palace'
-                  ? data.version < 6 ||
+          (a.tool === 'policy'
+            ? data.version !== 11 ||
+              !integer(a.at, 15) ||
+              !integer(a.value, 2000000) ||
+              !['ban', 'tax', 'tariff', 'build', 'plan', 'release', 'deal', 'credit'].includes(
+                a.decision,
+              )
+            : a.tool === 'council'
+              ? data.version < 2 ||
+                !integer(a.at, data.version >= 3 ? 119 : 5) ||
+                !integer(a.from, data.version >= 3 ? 15 : 3) ||
+                !['alliance', 'peace', 'leave', 'aid', 'raid'].includes(a.decision)
+              : a.tool === 'court'
+                ? data.version < 4 || !integer(a.at, 15) || !edicts.includes(a.decision)
+                : a.tool === 'spy'
+                  ? data.version < 7 ||
                     !integer(a.at, 15) ||
+                    !integer(a.agent, 31) ||
                     !integer(a.to, 15) ||
-                    !integer(a.target, 2000000) ||
-                    !palaceMoves.includes(a.decision)
-                  : a.tool === 'house'
-                    ? data.version < 5 ||
+                    !['send', 'recall', 'arrest', 'release'].includes(a.decision)
+                  : a.tool === 'palace'
+                    ? data.version < 6 ||
                       !integer(a.at, 15) ||
-                      !['wedding', 'mediate', 'loyalists', 'challenger'].includes(a.decision) ||
-                      (a.decision === 'wedding' && !integer(a.bride!, 2000000))
-                    : !Object.hasOwn(tools, a.tool)) ||
+                      !integer(a.to, 15) ||
+                      !integer(a.target, 2000000) ||
+                      !palaceMoves.includes(a.decision)
+                    : a.tool === 'house'
+                      ? data.version < 5 ||
+                        !integer(a.at, 15) ||
+                        !['wedding', 'mediate', 'loyalists', 'challenger'].includes(a.decision) ||
+                        (a.decision === 'wedding' && !integer(a.bride!, 2000000))
+                      : !Object.hasOwn(tools, a.tool)) ||
           a.tool === 'inspect' ||
           !integer(a.at, h.w.w * h.w.h - 1) ||
           !integer(a.t, b.end) ||

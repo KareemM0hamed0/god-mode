@@ -65,7 +65,13 @@ export type SpyOrder = {
   decision: 'send' | 'arrest' | 'release' | 'recall'
 }
 export type Action =
-  SpyOrder | PalaceOrder | { tool: Tool; at: number } | CouncilOrder | Edict | HouseOrder
+  | import('./civic').Order
+  | SpyOrder
+  | PalaceOrder
+  | { tool: Tool; at: number }
+  | CouncilOrder
+  | Edict
+  | HouseOrder
 export type Wedding = { from: number; to: number; king: number; bride: number; since: number }
 export type Contest = {
   father: number
@@ -126,6 +132,7 @@ export const phases = [
   'قرية قائمة',
 ]
 export type Campaign = {
+  front?: import('./civic').Front
   from: number
   to: number
   units: number[]
@@ -157,11 +164,13 @@ export type Config = {
   crowns?: boolean
   feuds?: boolean
   intrigue?: boolean
+  civic?: boolean
   lives?: boolean
   espionage?: boolean
 }
 export const initial = { seed: 'wadi-42', big: false }
 export type Town = {
+  city?: import('./civic').City
   nextScheme?: number
   crisis?: Contest
   principality?: boolean
@@ -211,6 +220,7 @@ export type Town = {
   short: number
 }
 export type Person = {
+  wallet?: import('./civic').Wallet
   life?: import('./life').Life
   death?: { tick: number; cause: string }
   unions?: { person: number; since: number }[]
@@ -377,10 +387,12 @@ export function milestone(w: World, at: number, text: string, icon: string) {
 export const royal = (w: World, p: Person) =>
   w.crowns &&
   ((w.feuds &&
-    ((p.spouse !== undefined &&
-      (!w.lives ||
-        w.towns.some((v) => v.throne?.king === p.spouse) ||
-        w.weddings?.some((m) => m.king === p.id || m.bride === p.id))) ||
+    (p.wallet?.jail !== undefined ||
+      !!p.wallet?.lot ||
+      (p.spouse !== undefined &&
+        (!w.lives ||
+          w.towns.some((v) => v.throne?.king === p.spouse) ||
+          w.weddings?.some((m) => m.king === p.id || m.bride === p.id))) ||
       p.levy !== undefined ||
       w.towns.some((v) => v.crisis?.princes.includes(p.id)))) ||
     w.towns.some(

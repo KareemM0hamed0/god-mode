@@ -1,3 +1,4 @@
+import { settle } from './civic'
 import {
   type Person,
   type World,
@@ -124,6 +125,7 @@ export function losses(w: World) {
     const l = p.life!
     if (p.hp || l.settled) continue
     l.settled = true
+    if (w.civic) settle(w, p)
     note(w, p, 'الوفاة ' + (p.death?.cause ?? ''))
     const heirs = w.people.filter(
       (q) => q.hp && (q.father === p.id || q.mother === p.id || q.id === p.spouse),
@@ -254,6 +256,7 @@ export function dailyLife(w: World) {
         t = l.traits,
         v = w.towns[p.home],
         roll = hash(w.seed + '@' + w.t + '-' + p.id)
+      if (p.wallet?.jail !== undefined) continue
       if (l.home !== p.home) {
         note(w, p, 'انتقلت من ' + w.towns[l.home].name + ' إلى ' + v.name)
         l.home = p.home

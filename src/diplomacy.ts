@@ -1,3 +1,4 @@
+import { campaign, city, capture, equip, tactics } from './civic'
 import { lead, rankGuard } from './life'
 import { sameFlag, claim, standing } from './realms'
 import {
@@ -17,7 +18,15 @@ import { nextStep } from './map'
 
 export const established = standing
 export const guards = (w: World, id: number) =>
-  w.people.filter((p) => p.home === id && p.hp && p.job === 4 && !p.levy && p.duty === undefined)
+  w.people.filter(
+    (p) =>
+      p.home === id &&
+      p.hp &&
+      p.job === 4 &&
+      p.wallet?.jail === undefined &&
+      !p.levy &&
+      p.duty === undefined,
+  )
 const pair = (w: World, l: Link) => w.towns[l.a].name + ' و' + w.towns[l.b].name
 const available = (w: World, v: Town) => guards(w, v.id).filter((p) => p.hp >= 50)
 export const enemies = (l: Link) => ['حرب', 'حظر', 'نزاع'].includes(l.status)
@@ -86,6 +95,7 @@ function enlist(w: World, l: Link, v: Town, n: number, attacking: boolean) {
       [p.goal, 100],
       ['دورية', 25],
     ]
+    if (w.civic) equip(w, v, p, ids.length)
     ids.push(p.id)
   }
   return ids
@@ -194,7 +204,7 @@ export function realign(w: World, captured: Town[], a: Town) {
 }
 export function militaryMove(w: World, p: Person) {
   const war = w.links[p.duty!].pact!.war!
-  const destination = w.towns[war.to].at
+  const destination = w.towns[war.front?.regroup && p.home === war.from ? war.from : war.to].at
   if (dist(w, p.at, destination) <= 1) {
     p.goal = p.home === war.from ? 'حصار' : 'دفاع عن الحليف'
     return
@@ -202,6 +212,10 @@ export function militaryMove(w: World, p: Person) {
   const n = nextStep(w, p.at, destination)
   if (n >= 0) {
     p.at = n
+    if (p.wallet?.unit === 2 && dist(w, n, destination) > 1) {
+      const fast = nextStep(w, n, destination)
+      if (fast >= 0) p.at = fast
+    }
     w.paths++
   } else p.reason = 'انقطع طريق الإمداد'
 }
@@ -212,7 +226,9 @@ export function battles(w: World) {
     if (!war) continue
     const a = w.towns[war.from],
       b = w.towns[war.to]
-    const attacking = war.units.map((i) => w.people[i]).filter((p) => p.hp)
+    const attacking = war.units
+      .map((i) => w.people[i])
+      .filter((p) => p.hp && p.wallet?.jail === undefined)
     if (!attacking.length || !a.pop || !b.pop) {
       cease(w, l, 'توقّف القتال لنفاد القوة')
       continue
@@ -223,10 +239,15 @@ export function battles(w: World) {
       cease(w, l, war.blocked ? 'انسحاب بسبب انقطاع الطريق' : 'نفاد مؤونة الحملة')
       continue
     }
+    if (w.civic && !campaign(w, war, a, b, attacking)) {
+      cease(w, l, 'تمرّد الجيش')
+      continue
+    }
+    if (war.front?.regroup) continue
     const local = attacking.filter((p) => dist(w, p.at, b.at) <= 2)
     if (!local.length || w.t - war.last < 8) continue
     const defenders = [...guards(w, b.id), ...war.support.map((i) => w.people[i])].filter(
-      (p) => p.hp && dist(w, p.at, b.at) <= 5,
+      (p) => p.hp && p.wallet?.jail === undefined && dist(w, p.at, b.at) <= 5,
     )
     const power = (fighters: Person[]) =>
       fighters.reduce(
@@ -242,10 +263,13 @@ export function battles(w: World) {
             100,
         0,
       )
-    const attack = power(local) * (0.9 + rand(w) * 0.3)
-    const defense = power(defenders) + b.colony!.fort * 2
-    const win = attack > defense
-    const targets = win ? defenders : local
+    const result = w.civic
+      ? tactics(w, war, local, defenders)
+      : { strike: 0, defend: 0, surrender: false }
+    const attack = result.strike + power(local) * (0.9 + rand(w) * 0.3)
+    const defense = result.defend + power(defenders) + b.colony!.fort * 2
+    const win = result.surrender || attack > defense
+    const targets = result.surrender ? [] : win ? defenders : local
     war.last = w.t
     war.round++
     for (let i = 0; i < Math.ceil(targets.length / 3); i++) {
@@ -260,7 +284,10 @@ export function battles(w: World) {
       }
     }
     if (win && b.colony!.fort) {
-      b.colony!.fort--
+      b.colony!.fort = Math.max(
+        0,
+        b.colony!.fort - (local.some((p) => [4, 6].includes(p.wallet?.unit ?? -1)) ? 2 : 1),
+      )
       w.version++
     }
     addEvent(
@@ -269,25 +296,38 @@ export function battles(w: World) {
       'جولة ' + war.round + ' عند ' + b.name + ' • تفوّق ' + (win ? a.name : b.name),
       'swords',
     )
-    if (war.round >= 4 || !defenders.length || local.every((p) => !p.hp)) {
+    if (war.front)
+      war.front.morale = clamp(
+        war.front.morale + (win ? 3 : -18) - (war.front.plan === 3 ? 4 : 0),
+        0,
+        100,
+      )
+    if (result.surrender || war.round >= 4 || !defenders.length || local.every((p) => !p.hp)) {
+      if (war.front && !result.surrender) capture(w, war, targets, win ? a : b)
       if (win && local.some((p) => p.hp)) {
-        const loot = Math.min(
-          Math.floor(b.grain / 5),
-          Math.max(0, cap(a) - a.grain - a.pending),
-          local.length * 10,
-        )
-        const gold = Math.min(Math.floor(b.money / 10), local.length * 35)
+        const loot = result.surrender
+          ? 0
+          : Math.min(
+              Math.floor(b.grain / 5),
+              Math.max(0, cap(a) - a.grain - a.pending),
+              local.length * 10,
+            )
+        const gold = result.surrender ? 0 : Math.min(Math.floor(b.money / 10), local.length * 35)
         b.grain -= loot
         a.grain += loot
         b.money -= gold
         a.money += gold
-        b.damage = Math.min(8, b.damage + 3)
-        if (b.houses.length > 1) {
+        if (!result.surrender) b.damage = Math.min(8, b.damage + 3)
+        if (!result.surrender && b.houses.length > 1) {
           b.sites.unshift(b.houses.pop()!)
           w.serial++
         }
         cease(w, l, 'انتصار ' + a.name + ' • غنائم ' + loot + ' حبوب و' + gold + ' ذهب')
         if (w.realms) annex(w, a, b)
+        if (w.civic) {
+          city(b).governor = local.find((p) => p.hp)?.id
+          city(b).resistance = result.surrender ? 0 : 12
+        }
       } else cease(w, l, 'صدّت ' + b.name + ' الهجوم')
     }
   }

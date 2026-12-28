@@ -1,3 +1,4 @@
+import { sanctioned, policy, freight, economy, meal, blocked, city, has, free } from './civic'
 import { initialize, dailyLife, losses, note, parent as couple } from './life'
 import { spyOrder, spyStep } from './spies'
 import { palaceOrder, resolveSchemes, politicalStep } from './intrigue'
@@ -152,6 +153,7 @@ export function createWorld(config: Config = initial) {
       addEvent(w, v.at, 'جماعة ' + v.name + ' تستكشف الوادي', 'flag')
     } else addEvent(w, v.at, 'تأسست ' + v.name + ' بـ ' + v.pop + ' نسمة', 'house', -1, 0, v.grain)
   }
+  if (w.civic) w.towns.forEach(city)
   w.ledger = balance(w)
   if (!w.frontier) ship(w, w.people[0], w.towns[1], 20, 3)
   for (const p of w.people) decide(w, p)
@@ -188,7 +190,12 @@ function unload(w: World, p: Person, loss = false) {
     pay = qty * p.cost
   to.pending -= qty
   if (loss) w.ledger[0] -= qty
-  else if (p.at === to.at && pay <= to.money && to.grain + qty <= cap(to)) {
+  else if (
+    p.at === to.at &&
+    (!w.civic || (!sanctioned(v, to) && !blocked(w, to) && !enemies(relation(w, v.id, to.id)))) &&
+    pay <= to.money &&
+    to.grain + qty <= cap(to)
+  ) {
     to.grain += qty
     to.received++
     to.money -= pay
@@ -221,7 +228,8 @@ function market(w: World, p: Person, v: Town) {
     amount = 0,
     price = 0
   for (const b of w.towns) {
-    if (b === v || !established(b)) continue
+    if (b === v || !established(b) || (w.civic && (sanctioned(v, b) || blocked(w, v) || blocked(w, b))))
+      continue
     const l = relation(w, v.id, b.id)
     if (enemies(l) || l.status === 'حياد') continue
     const n = Math.min(
@@ -265,7 +273,10 @@ export function decide(w: World, p: Person) {
   if (p.duty !== undefined) return
   if (p.cargo) {
     const b = w.towns[p.to]
-    if (w.frontier && enemies(relation(w, v.id, b.id))) {
+    if (
+      w.frontier &&
+      (enemies(relation(w, v.id, b.id)) || (w.civic && (blocked(w, b) || sanctioned(v, b))))
+    ) {
       choice(p, 9, v.at, 'إرجاع البضاعة', 'توقف التجارة مع الخصم', 110)
       return
     }
@@ -360,6 +371,7 @@ function perform(w: World, p: Person) {
     return
   }
   if (p.task === 1 && v.grain > 0) {
+    meal(w, v, p)
     grain(w, v, -1)
     p.hunger = Math.max(0, p.hunger - 24)
     p.hp = Math.min(100, p.hp + 3)
@@ -370,7 +382,7 @@ function perform(w: World, p: Person) {
     const l = p.life
     l.experience++
     if (l.experience % 20 === 0) {
-      l.assets++
+      if (!w.civic) l.assets++
       l.reputation = Math.min(100, l.reputation + 1)
     }
     if (l.experience % (50 - Math.floor(l.traits.wit / 4)) === 0) p.skill = Math.min(10, p.skill + 1)
@@ -475,6 +487,8 @@ function rescue(w: World, p: Person) {
 }
 function die(w: World, p: Person, cause: string) {
   p.hp = 0
+  if (p.wallet?.lot) freight(w, p)
+  if (p.wallet?.jail !== undefined) free(w, p)
   if (w.intrigue) p.death = { tick: w.t, cause }
   unload(w, p, true)
   w.towns[p.home].pop--
@@ -500,6 +514,14 @@ function live(w: World, p: Person) {
     p.hp = Math.max(0, p.hp - (p.age >= 60 ? 13 : 6))
     if (!p.hp) return die(w, p, 'بسبب المرض')
   }
+  if (p.wallet?.jail !== undefined) {
+    const prison = w.towns[p.wallet.jail]
+    if (w.t >= p.wallet.until!) free(w, p)
+    else {
+      if (w.t % 24 === 0 && prison.grain) grain(w, prison, -1)
+      return
+    }
+  }
   p.hunger++
   if (p.rations && p.hunger >= 24) {
     p.hunger -= 24
@@ -510,6 +532,7 @@ function live(w: World, p: Person) {
   if (!p.hp) return die(w, p, 'لنقص الغذاء')
   const v = w.towns[p.home]
   if (v.colony && v.colony.phase < 9) return founderMove(w, p)
+  if (p.wallet?.lot && freight(w, p)) return
   if (p.levy) return levyMove(w, p)
   if (p.duty !== undefined) return militaryMove(w, p)
   if (p.task === 12) {
@@ -569,7 +592,7 @@ function society(w: World) {
     v.price += Math.sign(clamp(Math.round(9 - days), 1, 12) - v.price)
     if (Math.abs(last - v.price) && v.price >= 8)
       addEvent(w, v.at, 'ارتفع ضغط الطلب في ' + v.name, 'grain', -1, last, v.price)
-    const spoil = Math.floor(v.grain / 140)
+    const spoil = Math.floor(v.grain / (has(v, 2) ? 280 : 140))
     grain(w, v, -spoil)
     v.short = v.grain < v.pop ? v.short + 1 : 0
     v.harvest = 0
@@ -772,6 +795,7 @@ export function preview(w: World, a: Action) {
   return { area, at, msg, v: v.id }
 }
 export function act(w: World, a: Action) {
+  if (a.tool === 'policy') return policy(w, a)
   if (a.tool === 'spy') return spyOrder(w, a)
   if (a.tool === 'palace') return palaceOrder(w, a)
   if (a.tool === 'house') return houseOrder(w, a)
@@ -850,7 +874,10 @@ export function step(w: World, commands: Action[] = []) {
     dailyLife(w)
   }
   if (w.crowns) updateCrowns(w)
-  if (w.t % 24 === 0) society(w)
+  if (w.t % 24 === 0) {
+    society(w)
+    if (w.civic) economy(w)
+  }
   if (w.crowns) {
     politics(w)
     if (w.t % 24 === 0) updateCrowns(w)
