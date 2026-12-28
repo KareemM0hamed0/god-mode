@@ -1,0 +1,21 @@
+{
+  "version": 5,
+  "config": {
+    "seed": "dawn-41",
+    "big": false,
+    "frontier": true,
+    "realms": true,
+    "crowns": true,
+    "feuds": true
+  },
+  "current": 0,
+  "t": 3072,
+  "branches": [
+    {
+      "orders": [],
+      "name": "اختيار أميرة من عين النهر",
+      "start": 0,
+      "end": 3072
+    }
+  ]
+}

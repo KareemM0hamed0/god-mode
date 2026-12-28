@@ -1,0 +1,29 @@
+{
+  "name": "god-mode",
+  "version": "6.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:e2e": "node tests/browser.mjs",
+    "benchmark": "node tests/browser.mjs --bench",
+    "report": "tsx tests/report.ts && tsx tests/settlements.ts && tsx tests/realms-report.ts && tsx tests/dynasty-report.ts && tsx tests/succession-report.ts && tsx tests/intrigue-report.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@fontsource-variable/noto-sans-arabic": "^6.0.0",
+    "@fontsource/jersey-10": "^6.0.0",
+    "lucide": "^1.96.0",
+    "pixi.js": "^8.24.0"
+  }
+}

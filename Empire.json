@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "config": {
+    "seed": "dawn-41",
+    "big": false,
+    "frontier": true,
+    "realms": true
+  },
+  "current": 0,
+  "t": 1320,
+  "branches": [
+    {
+      "orders": [],
+      "name": "إمبراطورية دار الشمس",
+      "start": 0,
+      "end": 1320
+    }
+  ]
+}

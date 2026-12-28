@@ -1,0 +1,37 @@
+{
+  "version": 6,
+  "config": {
+    "seed": "dawn-41",
+    "big": false,
+    "frontier": true,
+    "realms": true,
+    "crowns": true,
+    "feuds": true,
+    "intrigue": true
+  },
+  "current": 0,
+  "t": 3096,
+  "branches": [
+    {
+      "orders": [],
+      "name": "سقوط تميم",
+      "start": 0,
+      "end": 3192
+    },
+    {
+      "orders": [
+        {
+          "tool": "palace",
+          "at": 1,
+          "to": 0,
+          "decision": "protect",
+          "target": 42,
+          "t": 3096
+        }
+      ],
+      "name": "حماية تميم",
+      "start": 3096,
+      "end": 3192
+    }
+  ]
+}

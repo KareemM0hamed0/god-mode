@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#161a26" />
+    <link rel="icon" href="data:," />
+    <title>GOD MODE · عصر الدسائس</title>
+  </head>
+  <body>
+    <header>
+      <button id="brand" data-do="atlas" dir="ltr" title="سجل الممالك والإمبراطوريات" disabled>
+        <span id="crown"></span><span>GOD <em>MODE</em></span>
+      </button>
+      <button id="stats" data-do="stats"></button>
+      <nav id="actions"></nav>
+    </header>
+    <main id="map">
+      <canvas id="ground"></canvas><canvas id="people"></canvas><canvas id="fx"></canvas>
+      <div id="labels"></div>
+      <button id="worldTitle" data-do="atlas" disabled></button>
+      <section id="clock" class="panel">
+        <button id="date" data-do="calendar"></button>
+        <div id="speeds" dir="ltr"></div>
+      </section>
+      <section id="log" class="panel">
+        <button id="loghead" data-do="log"></button>
+        <div id="rows"></div>
+      </section>
+      <section id="info" class="panel" hidden></section>
+      <div id="hint" class="panel"></div>
+      <div id="dock" class="panel"></div>
+      <section id="miniframe" class="panel">
+        <canvas width="256" height="160" id="mini"></canvas>
+      </section>
+      <div id="camera" class="panel"></div>
+      <button id="time" class="panel" data-do="time"></button>
+      <div id="preview" class="panel" hidden></div>
+      <div id="note" role="status" hidden></div>
+      <div id="perf" dir="ltr" hidden></div>
+    </main>
+    <dialog id="modal"></dialog>
+    <input type="file" id="file" accept=".json" hidden />
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

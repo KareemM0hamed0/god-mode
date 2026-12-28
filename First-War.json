@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "config": {
+    "seed": "dawn-41",
+    "big": false,
+    "frontier": true
+  },
+  "current": 0,
+  "t": 336,
+  "branches": [
+    {
+      "orders": [],
+      "name": "دون وساطة",
+      "start": 0,
+      "end": 696
+    },
+    {
+      "orders": [
+        {
+          "tool": "council",
+          "at": 0,
+          "from": 0,
+          "decision": "peace",
+          "t": 336
+        },
+        {
+          "tool": "council",
+          "at": 4,
+          "from": 1,
+          "decision": "peace",
+          "t": 336
+        }
+      ],
+      "name": "هدنة المجلس",
+      "start": 336,
+      "end": 696
+    }
+  ]
+}

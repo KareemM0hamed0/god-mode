@@ -1,0 +1,52 @@
+{
+  "version": 6,
+  "config": {
+    "seed": "valley-2",
+    "big": false,
+    "frontier": true,
+    "realms": true,
+    "crowns": true,
+    "feuds": true,
+    "intrigue": true
+  },
+  "current": 0,
+  "t": 2952,
+  "branches": [
+    {
+      "orders": [],
+      "name": "من غير تدخّل",
+      "start": 0,
+      "end": 3072
+    },
+    {
+      "orders": [
+        {
+          "tool": "palace",
+          "at": 1,
+          "to": 2,
+          "decision": "sponsor",
+          "target": 124,
+          "t": 2952
+        }
+      ],
+      "name": "دعم يامن العطار",
+      "start": 2952,
+      "end": 3072
+    },
+    {
+      "orders": [
+        {
+          "tool": "palace",
+          "at": 1,
+          "to": 2,
+          "decision": "sponsor",
+          "target": 172,
+          "t": 2952
+        }
+      ],
+      "name": "دعم حاتم العطار",
+      "start": 2952,
+      "end": 3072
+    }
+  ]
+}

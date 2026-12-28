@@ -1,0 +1,236 @@
+{
+  "branches": [
+    {
+      "name": "ثورة الاستقلال",
+      "day": 65,
+      "towns": [
+        {
+          "id": 0,
+          "name": "دار الشمس",
+          "ruler": 0
+        },
+        {
+          "id": 1,
+          "name": "عين النهر",
+          "ruler": 1
+        },
+        {
+          "id": 2,
+          "name": "الصفصاف",
+          "ruler": 1
+        },
+        {
+          "id": 3,
+          "name": "حصن الصخر",
+          "ruler": 0
+        },
+        {
+          "id": 4,
+          "name": "مرج الزيتون",
+          "parent": 1,
+          "ruler": 4
+        },
+        {
+          "id": 5,
+          "name": "تلّ القمر",
+          "parent": 0,
+          "ruler": 5
+        },
+        {
+          "id": 6,
+          "name": "وادي النخيل",
+          "parent": 3,
+          "ruler": 6
+        },
+        {
+          "id": 7,
+          "name": "عين الغزال",
+          "parent": 2,
+          "ruler": 7
+        }
+      ]
+    },
+    {
+      "name": "إعفاء الأقاليم من الضرائب",
+      "day": 65,
+      "towns": [
+        {
+          "id": 0,
+          "name": "دار الشمس",
+          "ruler": 0
+        },
+        {
+          "id": 1,
+          "name": "عين النهر",
+          "ruler": 0
+        },
+        {
+          "id": 2,
+          "name": "الصفصاف",
+          "ruler": 0
+        },
+        {
+          "id": 3,
+          "name": "حصن الصخر",
+          "ruler": 0
+        },
+        {
+          "id": 4,
+          "name": "مرج الزيتون",
+          "parent": 1,
+          "ruler": 4
+        },
+        {
+          "id": 5,
+          "name": "تلّ القمر",
+          "parent": 0,
+          "ruler": 5
+        },
+        {
+          "id": 6,
+          "name": "وادي النخيل",
+          "parent": 3,
+          "ruler": 6
+        },
+        {
+          "id": 7,
+          "name": "عين الغزال",
+          "parent": 2,
+          "ruler": 7
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "seed": "dawn-41",
+      "days": 150,
+      "crowned": 4,
+      "succession": 3,
+      "rebellion": 5,
+      "independence": 2,
+      "newKingdom": 2,
+      "defeat": 2
+    },
+    {
+      "seed": "valley-0",
+      "days": 150,
+      "crowned": 1,
+      "succession": 0,
+      "rebellion": 0,
+      "independence": 0,
+      "newKingdom": 0,
+      "defeat": 0
+    },
+    {
+      "seed": "valley-1",
+      "days": 150,
+      "crowned": 1,
+      "succession": 0,
+      "rebellion": 0,
+      "independence": 0,
+      "newKingdom": 0,
+      "defeat": 0
+    },
+    {
+      "seed": "valley-2",
+      "days": 150,
+      "crowned": 2,
+      "succession": 2,
+      "rebellion": 2,
+      "independence": 0,
+      "newKingdom": 0,
+      "defeat": 2
+    },
+    {
+      "seed": "valley-3",
+      "days": 150,
+      "crowned": 1,
+      "succession": 1,
+      "rebellion": 0,
+      "independence": 0,
+      "newKingdom": 0,
+      "defeat": 0
+    },
+    {
+      "seed": "valley-4",
+      "days": 150,
+      "crowned": 1,
+      "succession": 0,
+      "rebellion": 1,
+      "independence": 0,
+      "newKingdom": 0,
+      "defeat": 1
+    },
+    {
+      "seed": "valley-5",
+      "days": 150,
+      "crowned": 1,
+      "succession": 1,
+      "rebellion": 1,
+      "independence": 0,
+      "newKingdom": 0,
+      "defeat": 0
+    },
+    {
+      "seed": "valley-6",
+      "days": 150,
+      "crowned": 3,
+      "succession": 0,
+      "rebellion": 0,
+      "independence": 0,
+      "newKingdom": 0,
+      "defeat": 0
+    },
+    {
+      "seed": "valley-7",
+      "days": 150,
+      "crowned": 1,
+      "succession": 1,
+      "rebellion": 2,
+      "independence": 0,
+      "newKingdom": 0,
+      "defeat": 1
+    },
+    {
+      "seed": "valley-8",
+      "days": 150,
+      "crowned": 1,
+      "succession": 1,
+      "rebellion": 2,
+      "independence": 0,
+      "newKingdom": 0,
+      "defeat": 2
+    },
+    {
+      "seed": "valley-9",
+      "days": 150,
+      "crowned": 4,
+      "succession": 1,
+      "rebellion": 3,
+      "independence": 1,
+      "newKingdom": 0,
+      "defeat": 2
+    },
+    {
+      "seed": "valley-10",
+      "days": 150,
+      "crowned": 2,
+      "succession": 1,
+      "rebellion": 1,
+      "independence": 1,
+      "newKingdom": 1,
+      "defeat": 0
+    },
+    {
+      "seed": "large",
+      "days": 150,
+      "crowned": 4,
+      "succession": 1,
+      "rebellion": 1,
+      "independence": 0,
+      "newKingdom": 0,
+      "defeat": 1
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "milestones": [
+    {
+      "day": 16,
+      "tick": 363,
+      "event": "احتلال عين النهر بيد دار الشمس • 1 تحت حكم دار الشمس"
+    },
+    {
+      "day": 16,
+      "tick": 363,
+      "event": "قيام مملكة دار الشمس • 2 قرى"
+    },
+    {
+      "day": 17,
+      "tick": 392,
+      "event": "احتلال الصفصاف بيد دار الشمس • 1 تحت حكم دار الشمس"
+    },
+    {
+      "day": 31,
+      "tick": 720,
+      "event": "غادر 12 من سكان عين النهر لتأسيس مرج الزيتون • 120 حبوب"
+    },
+    {
+      "day": 36,
+      "tick": 840,
+      "event": "غادر 12 من سكان دار الشمس لتأسيس تلّ القمر • 120 حبوب"
+    },
+    {
+      "day": 36,
+      "tick": 840,
+      "event": "غادر 12 من سكان حصن الصخر لتأسيس وادي النخيل • 120 حبوب"
+    },
+    {
+      "day": 41,
+      "tick": 970,
+      "event": "احتلال حصن الصخر بيد الصفصاف • 1 تحت حكم دار الشمس"
+    },
+    {
+      "day": 41,
+      "tick": 970,
+      "event": "قيام إمبراطورية دار الشمس • 4 قرى"
+    },
+    {
+      "day": 46,
+      "tick": 1080,
+      "event": "غادر 12 من سكان الصفصاف لتأسيس عين الغزال • 120 حبوب"
+    }
+  ],
+  "runs": [
+    {
+      "seed": "dawn-41",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 31,
+      "firstKingdom": 17,
+      "firstEmpire": 42,
+      "largest": 4,
+      "towns": 8,
+      "standing": 8,
+      "rulers": [
+        0,
+        0,
+        0,
+        0,
+        4,
+        7,
+        6,
+        7
+      ],
+      "people": 256,
+      "territory": 1686
+    },
+    {
+      "seed": "valley-0",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 31,
+      "largest": 1,
+      "towns": 8,
+      "standing": 8,
+      "rulers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "people": 240,
+      "territory": 1540
+    },
+    {
+      "seed": "valley-1",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 36,
+      "largest": 1,
+      "towns": 8,
+      "standing": 8,
+      "rulers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "people": 249,
+      "territory": 1590
+    },
+    {
+      "seed": "valley-2",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 36,
+      "firstKingdom": 60,
+      "largest": 2,
+      "towns": 7,
+      "standing": 7,
+      "rulers": [
+        2,
+        1,
+        2,
+        1,
+        4,
+        5,
+        6
+      ],
+      "people": 219,
+      "territory": 1589
+    },
+    {
+      "seed": "valley-3",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 31,
+      "firstKingdom": 93,
+      "largest": 2,
+      "towns": 8,
+      "standing": 8,
+      "rulers": [
+        0,
+        1,
+        2,
+        3,
+        3,
+        5,
+        6,
+        7
+      ],
+      "people": 253,
+      "territory": 1612
+    },
+    {
+      "seed": "valley-4",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 41,
+      "firstKingdom": 60,
+      "largest": 2,
+      "towns": 7,
+      "standing": 7,
+      "rulers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        4,
+        6
+      ],
+      "people": 220,
+      "territory": 1560
+    },
+    {
+      "seed": "valley-5",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 36,
+      "largest": 1,
+      "towns": 8,
+      "standing": 8,
+      "rulers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "people": 256,
+      "territory": 1728
+    },
+    {
+      "seed": "valley-6",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 31,
+      "largest": 1,
+      "towns": 8,
+      "standing": 8,
+      "rulers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "people": 253,
+      "territory": 1681
+    },
+    {
+      "seed": "valley-7",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 36,
+      "firstKingdom": 39,
+      "largest": 2,
+      "towns": 8,
+      "standing": 8,
+      "rulers": [
+        0,
+        1,
+        0,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "people": 246,
+      "territory": 1582
+    },
+    {
+      "seed": "valley-8",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 36,
+      "firstKingdom": 61,
+      "largest": 2,
+      "towns": 8,
+      "standing": 8,
+      "rulers": [
+        0,
+        1,
+        2,
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      "people": 229,
+      "territory": 1591
+    },
+    {
+      "seed": "valley-9",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 36,
+      "firstKingdom": 53,
+      "largest": 2,
+      "towns": 7,
+      "standing": 7,
+      "rulers": [
+        0,
+        3,
+        0,
+        3,
+        5,
+        5,
+        6
+      ],
+      "people": 210,
+      "territory": 1332
+    },
+    {
+      "seed": "valley-10",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 36,
+      "firstKingdom": 18,
+      "firstEmpire": 76,
+      "largest": 4,
+      "towns": 7,
+      "standing": 7,
+      "rulers": [
+        3,
+        1,
+        3,
+        3,
+        4,
+        3,
+        6
+      ],
+      "people": 237,
+      "territory": 1638
+    },
+    {
+      "seed": "valley-11",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 36,
+      "firstKingdom": 18,
+      "largest": 2,
+      "towns": 7,
+      "standing": 7,
+      "rulers": [
+        2,
+        1,
+        2,
+        1,
+        4,
+        5,
+        6
+      ],
+      "people": 210,
+      "territory": 1628
+    },
+    {
+      "seed": "valley-12",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 31,
+      "firstKingdom": 94,
+      "largest": 2,
+      "towns": 8,
+      "standing": 8,
+      "rulers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        7
+      ],
+      "people": 247,
+      "territory": 1481
+    },
+    {
+      "seed": "valley-13",
+      "big": false,
+      "days": 120,
+      "firstDeparture": 36,
+      "firstKingdom": 38,
+      "largest": 2,
+      "towns": 8,
+      "standing": 8,
+      "rulers": [
+        0,
+        1,
+        0,
+        3,
+        4,
+        5,
+        4,
+        7
+      ],
+      "people": 221,
+      "territory": 1600
+    },
+    {
+      "seed": "large",
+      "big": true,
+      "days": 120,
+      "firstDeparture": 31,
+      "firstKingdom": 70,
+      "largest": 3,
+      "towns": 7,
+      "standing": 7,
+      "rulers": [
+        0,
+        1,
+        2,
+        2,
+        2,
+        1,
+        6
+      ],
+      "people": 1035,
+      "territory": 8437
+    }
+  ]
+}
