@@ -252,6 +252,7 @@ export function setView(world: World, fig: Int32Array, speed: number, reset: boo
       w.seed,
       w.big,
       w.frontier,
+      w.saga?.terrainKey,
       w.roads.length,
       w.towns.map((v) => (v.colony && v.colony.phase >= 5 ? v.field : 0)),
       season(w),
@@ -721,6 +722,82 @@ function repaint(now: number) {
     const [x, y] = xy(w, i)
     c.drawImage(img('bridge'), x - 12, y - 12)
     l(x - 9, y - 9, x + 9, y + 9, '#ff6253', 2)
+  }
+  if (w.saga) {
+    const s = w.saga
+    for (const a of s.animals) {
+      const [x, y] = xy(w, a.at)
+      const fur = ['#bc7848', '#fff3d1', '#535565'][a.kind]
+      o(x, y, 5, 3, '#372f2e')
+      b(x - 4, y - 3, 8, 5, fur)
+      b(x + 2, y - 5, 4, 4, fur)
+      b(x + 5, y - 4, 1, 1, '#111')
+      b(x - 3, y + 2, 1, 2, '#372f2e')
+      b(x + 3, y + 2, 1, 2, '#372f2e')
+      if (!a.kind) {
+        b(x + 2, y - 8, 1, 4, '#52372a')
+        b(x + 5, y - 8, 1, 4, '#52372a')
+      }
+    }
+    for (const r of s.ruins) {
+      const [x, y] = xy(w, r.at)
+      for (let i = -6; i < 7; i += 4) b(x + i, y - ((i + 9) % 7), 3, 8, '#827864')
+      b(x - 8, y + 4, 16, 3, '#534c41')
+    }
+    for (const v of w.towns) {
+      const [x, y] = xy(w, v.at),
+        n = v.nation
+      if (!n || !v.pop) continue
+      if (n.temple) {
+        b(x - 24, y + 4, 13, 8, '#f1d7a5')
+        for (let i = 0; i < 7; i++) b(x - 24 + i, y + 4 - i, 13 - 2 * i, 1, '#885195')
+      }
+      if (s.heroes.some((h) => h.v === v.id && h.monument)) {
+        b(x + 16, y, 7, 11, '#9db3bc')
+        b(x + 13, y + 10, 13, 3, '#615c5e')
+        o(x + 19, y - 2, 3, 4, '#d0dbd8')
+      }
+      const data: Record<string, string> = {
+        health: 'مرضى ' + n.sick,
+        science: 'عصر ' + (n.era + 1),
+        culture: 'نفوذ ' + n.influence,
+        economy: v.money + ' ذهب',
+        people: v.pop + ' نسمة',
+        defense: 'حصون ' + v.colony?.fort,
+        spy: 'عملاء ' + n.spies,
+      }
+      if (data[camera.overlay]) {
+        c.save()
+        c.translate(x, y + 36 / z)
+        c.scale(1 / z, 1 / z)
+        c.fillStyle = '#102030ee'
+        c.fillRect(-45, -14, 90, 23)
+        c.font = 'bold 12px sans-serif'
+        c.textAlign = 'center'
+        c.fillStyle = '#ffdfa2'
+        c.fillText(data[camera.overlay], 0, 1)
+        c.restore()
+      }
+    }
+    for (const h of s.hazards) {
+      const [x, y] = xy(w, h.at)
+      c.strokeStyle = h.kind === 8 ? '#c4f466' : '#ff8559'
+      c.lineWidth = 2 / z
+      c.beginPath()
+      c.arc(x, y, 45 + Math.sin(motion / 300) * 5, 0, Math.PI * 2)
+      c.stroke()
+    }
+    if (w.t % 24 < 5 || w.t % 24 >= 20) {
+      b(0, 0, w.w * 16, w.h * 16, '#0a1b473e')
+      for (const v of w.towns)
+        for (const a of v.houses) {
+          const [x, y] = xy(w, a)
+          b(x - 3, y - 4, 3, 3, '#ffdf82')
+        }
+    }
+    if (s.cold > w.t || season(w) === 3)
+      for (let i = 0; i < 130; i++)
+        b((i * 73 + motion / 92) % (w.w * 16), (i * 51 + motion / 33) % (w.h * 16), 2, 2, '#ffffffbb')
   }
   if (camera.overlay === 'roads')
     for (const i of w.roads) {

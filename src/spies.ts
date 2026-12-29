@@ -143,7 +143,16 @@ export function spyStep(w: World) {
       if (n >= 0) a.at = n
       if (a.at === v.at) {
         a.state = 'inside'
-        a.until = w.t + DAY * (3 + (a.id % 3))
+        a.until =
+          w.t +
+          DAY *
+            Math.max(
+              1,
+              3 +
+                (a.id % 3) +
+                Math.floor((w.towns[a.home].nation?.xp ?? 0) / 30) -
+                Math.floor((v.nation?.security ?? 0) / 20),
+            )
         log(w, a.home, a.name + ' تسلّل إلى ' + v.name, v.at, 'news')
       } else if (w.t >= a.until) reset(w, a)
     }

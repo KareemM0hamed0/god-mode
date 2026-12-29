@@ -65,6 +65,7 @@ export type SpyOrder = {
   decision: 'send' | 'arrest' | 'release' | 'recall'
 }
 export type Action =
+  | import('./ages').Edict20
   | import('./civic').Order
   | SpyOrder
   | PalaceOrder
@@ -144,6 +145,11 @@ export type Campaign = {
   blocked: number
 }
 export type Pact = {
+  embassy?: boolean
+  open?: boolean
+  safe?: number
+  attack?: boolean
+  federal?: boolean
   pressure: number
   aid: number
   battles: number
@@ -164,12 +170,14 @@ export type Config = {
   crowns?: boolean
   feuds?: boolean
   intrigue?: boolean
+  finalAge?: boolean
   civic?: boolean
   lives?: boolean
   espionage?: boolean
 }
 export const initial = { seed: 'wadi-42', big: false }
 export type Town = {
+  nation?: import('./ages').Nation
   city?: import('./civic').City
   nextScheme?: number
   crisis?: Contest
@@ -220,6 +228,8 @@ export type Town = {
   short: number
 }
 export type Person = {
+  eternal?: boolean
+  destination?: number
   wallet?: import('./civic').Wallet
   life?: import('./life').Life
   death?: { tick: number; cause: string }
@@ -278,6 +288,8 @@ export type Link = {
   why: string
 }
 export type World = Config & {
+  borders20?: string[]
+  saga?: import('./ages').Saga
   agents?: Agent[]
   reports?: { seat: number; text: string; at: number; tick: number; kind: 'army' | 'plot' | 'news' }[]
   w: number
@@ -346,6 +358,17 @@ export function addEvent(
   cause?: number,
 ) {
   const e = { id: ++w.sequence, tick: w.t, at, text, icon, person, from, to, cause }
+  if (
+    w.saga &&
+    ['swords', 'crown', 'banner', 'skull'].includes(icon) &&
+    !text.startsWith('جولة ') &&
+    !text.startsWith('توفي ') &&
+    !w.saga.news.some((q) => q.t === w.t && q.s === text)
+  ) {
+    const v = w.towns.find((v) => v.at === at) ?? w.towns[w.people[person]?.home ?? 0]
+    w.saga.news.unshift({ t: w.t, v: v.id, tab: 8, s: text })
+    if (w.saga.news.length > 240) w.saga.news.pop()
+  }
   w.events.unshift(e)
   if (w.events.length > 160) w.events.pop()
   if (person >= 0) {

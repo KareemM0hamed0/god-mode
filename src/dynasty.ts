@@ -60,11 +60,12 @@ export function updateCrowns(w: World) {
       if (v.throne) delete v.throne
       continue
     }
+    const elected = v.nation && [2, 3, 4, 6].includes(v.nation.rule)
     const court = v.throne
     const previous = court && w.people[court.king]
     if (court && previous?.hp && previous.home === v.id) {
       if (w.t % DAY === 0 || (court.heir !== undefined && !w.people[court.heir]?.hp)) {
-        const heir = sons(w, previous)[0]
+        const heir = elected ? undefined : sons(w, previous)[0]
         if (heir && court.heir !== heir.id)
           milestone(w, v.at, 'أصبح ' + heir.name + ' وليّ عهد ' + stateName(w, v), 'crown')
         court.heir = heir?.id
@@ -73,9 +74,11 @@ export function updateCrowns(w: World) {
     }
     if (w.intrigue && previous && !previous.hp && v.crisis && inheritConflict(w, v, v.crisis)) continue
     if (w.feuds) delete v.crisis
-    const successor = previous && sons(w, previous)[0]
-    const king = successor ?? elect(w, v)
-    const heir = sons(w, king)[0]
+    const successor = !elected && previous ? sons(w, previous)[0] : undefined
+    const delegate = w.people[v.nation?.leader ?? -1]
+    const king =
+      elected && delegate?.hp && delegate.home === v.id ? delegate : (successor ?? elect(w, v))
+    const heir = elected ? undefined : sons(w, king)[0]
     v.throne = {
       king: king.id,
       heir: heir?.id,

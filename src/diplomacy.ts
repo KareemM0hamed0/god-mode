@@ -103,6 +103,7 @@ function enlist(w: World, l: Link, v: Town, n: number, attacking: boolean) {
 function declare(w: World, l: Link, a: Town, b: Town, why: string) {
   const pact = l.pact!
   if (
+    (pact.safe ?? 0) > w.t ||
     l.pact?.royal ||
     w.towns[a.ruler ?? a.id].crisis ||
     w.towns[b.ruler ?? b.id].crisis ||
@@ -132,6 +133,17 @@ function declare(w: World, l: Link, a: Town, b: Town, why: string) {
   for (const ally of w.towns) {
     if (ally === a || ally === b || ally.revolt || !established(ally)) continue
     const treaty = relation(w, ally.id, b.id)
+    const allyPact = relation(w, ally.id, a.id)
+    if (
+      allyPact.pact?.attack &&
+      allyPact.status === 'تحالف' &&
+      !sameFlag(ally, b) &&
+      treaty.status !== 'تحالف' &&
+      nextStep(w, ally.at, b.at) >= 0
+    ) {
+      war.units.push(...enlist(w, l, ally, Math.ceil(available(w, ally).length / 2), false))
+      continue
+    }
     if (
       (!sameFlag(ally, b) && treaty.status !== 'تحالف') ||
       sameFlag(ally, a) ||
@@ -268,13 +280,13 @@ export function battles(w: World) {
       : { strike: 0, defend: 0, surrender: false }
     const attack = result.strike + power(local) * (0.9 + rand(w) * 0.3)
     const defense = result.defend + power(defenders) + b.colony!.fort * 2
-    const win = result.surrender || attack > defense
+    const win = result.surrender || attack + (a.nation?.era ?? 0) > defense + (b.nation?.era ?? 0)
     const targets = result.surrender ? [] : win ? defenders : local
     war.last = w.t
     war.round++
     for (let i = 0; i < Math.ceil(targets.length / 3); i++) {
       const p = targets[(i + war.round) % targets.length]
-      p.hp = Math.max(0, p.hp - 35)
+      p.hp = Math.max(p.eternal ? 1 : 0, p.hp - 35)
       if (!p.hp) {
         w.towns[p.home].pop--
         if (p.life) p.life.killer = win ? a.id : b.id
@@ -397,7 +409,11 @@ export function diplomacy(w: World) {
     const proximity = dist(w, a.at, b.at) / (w.big ? 3 : 1)
     const competitor = proximity < 27 && p.rivalry >= 13
     const shortage = a.short > 0 || b.short > 0
-    const tension = (competitor ? 8 : 0) + (shortage ? 7 : 0) + (p.rivalry > 23 ? 3 : 0)
+    const tension =
+      (w.saga ? (a.nation?.strategy === 0 ? 3 : -2) : 0) +
+      (competitor ? 8 : 0) +
+      (shortage ? 7 : 0) +
+      (p.rivalry > 23 ? 3 : 0)
     if (l.status === 'هدنة') {
       update(w, l, 'حياد', 'انقضت الهدنة')
       continue

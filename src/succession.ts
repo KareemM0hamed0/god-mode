@@ -303,7 +303,7 @@ function combat(w: World, v: Town, c: Contest) {
   for (const i of [0, 1]) {
     const group = sides[i],
       p = group[(c.rounds - 1) % group.length]
-    p.hp = Math.max(0, p.hp - 24 - Math.min(20, 2 * sides[1 - i].length))
+    p.hp = Math.max(p.eternal ? 1 : 0, p.hp - 24 - Math.min(20, 2 * sides[1 - i].length))
     if (!p.hp) {
       w.towns[p.home].pop--
       if (w.intrigue) p.death = { tick: w.t, cause: 'في الحرب الأهلية' }

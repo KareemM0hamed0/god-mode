@@ -258,6 +258,10 @@ export function resolveSchemes(w: World, die: (p: Person, cause: string) => void
       p = w.people[s.target]
     const key = [w.seed, s.since, s.king, s.target, s.kind].join('/')
     const success = hash(key + '/result') % 100 < s.chance
+    if (success && s.kind === 'assassinate' && p.eternal) {
+      milestone(w, b.at, 'نجا ' + p.name + ' بفضل الخلود', 'shield')
+      return false
+    }
     if (success && s.kind === 'assassinate') {
       die(p, 'اغتيالًا')
       milestone(w, b.at, 'اغتيال ' + p.name + ' في ' + b.name, 'skull')

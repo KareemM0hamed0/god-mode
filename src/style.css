@@ -2307,3 +2307,137 @@ button.relative:hover {
   font-size: 13px;
   margin: 5px 0;
 }
+dialog:has(.atlas20) {
+  width: min(680px, 95vw);
+}
+.atlas20 .mast20,
+.bar20 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.mast20 {
+  font-size: 14px;
+  background: linear-gradient(110deg, #204244, #142332);
+  color: #ffe0a0;
+  border: 1px solid #426568;
+  padding: 13px;
+  border-radius: 9px;
+}
+.tabs20,
+.opts20 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.tabs20 button,
+.opts20 button {
+  font-size: 14px;
+  padding: 8px 3px;
+  white-space: normal;
+}
+.atlas20 small {
+  color: inherit;
+  opacity: 0.8;
+  font-size: 11px;
+}
+.atlas20 .tabs20 small {
+  display: inline;
+  margin-left: 5px;
+}
+.bar20 {
+  padding: 7px 0;
+}
+.bar20 span {
+  min-width: 80px;
+}
+.bar20 meter {
+  flex: 1;
+  min-width: 0;
+}
+.bar20 meter::-webkit-meter-optimum-value {
+  background: #70cdac;
+}
+.bar20 b {
+  color: #ffcf85;
+}
+.atlas20 .record11 button {
+  margin-inline-start: 8px;
+}
+.past20 {
+  color: #98edcb;
+}
+.ocean20 {
+  height: 260px;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 20% 15%, #286672, transparent 65%),
+    repeating-linear-gradient(12deg, #102d47, #102d47 16px, #11344f 17px, #11344f 18px);
+  border: 1px solid #4e7681;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ocean20 button,
+.ocean20 > b {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 5px;
+  border-radius: 9px;
+  font-size: 12px;
+  max-width: 23%;
+  background: #243e52;
+  color: #d4e6f0;
+  border: 1px dashed #6695ab;
+  line-height: 1.25;
+}
+.ocean20 .seen20 {
+  background: #526b42;
+  color: #ffe4a0;
+  border: 2px solid #d4b172;
+}
+.ocean20 > b {
+  font-size: 19px;
+  pointer-events: none;
+  background: none;
+  border: none;
+}
+.history20 button {
+  font-size: 11px;
+  color: white;
+  max-width: 24%;
+  padding: 4px;
+}
+@media (max-width: 480px) {
+  .opts20 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tabs20 button {
+    font-size: 12px;
+  }
+  .atlas20 .tabs20 small {
+    display: block;
+  }
+  .mast20 {
+    font-size: 12px;
+  }
+  .ocean20 button {
+    font-size: 10px;
+  }
+}
+.history20 canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  opacity: 0.84;
+}
+.history20 button {
+  max-width: 19%;
+  padding: 2px 3px;
+  text-shadow: 0 1px #121821;
+}
+.ocean20 button:focus-visible,
+.ocean20 button:hover {
+  outline: 2px solid #ffdf8a;
+}

@@ -1,3 +1,4 @@
+import { ageOrder, dailySaga, startSaga } from './ages'
 import { sanctioned, policy, freight, economy, meal, blocked, city, has, free } from './civic'
 import { initialize, dailyLife, losses, note, parent as couple } from './life'
 import { spyOrder, spyStep } from './spies'
@@ -154,6 +155,7 @@ export function createWorld(config: Config = initial) {
     } else addEvent(w, v.at, 'تأسست ' + v.name + ' بـ ' + v.pop + ' نسمة', 'house', -1, 0, v.grain)
   }
   if (w.civic) w.towns.forEach(city)
+  if (w.finalAge) startSaga(w)
   w.ledger = balance(w)
   if (!w.frontier) ship(w, w.people[0], w.towns[1], 20, 3)
   for (const p of w.people) decide(w, p)
@@ -192,7 +194,12 @@ function unload(w: World, p: Person, loss = false) {
   if (loss) w.ledger[0] -= qty
   else if (
     p.at === to.at &&
-    (!w.civic || (!sanctioned(v, to) && !blocked(w, to) && !enemies(relation(w, v.id, to.id)))) &&
+    (!w.civic ||
+      (!v.nation?.isolate &&
+        !to.nation?.isolate &&
+        !sanctioned(v, to) &&
+        !blocked(w, to) &&
+        !enemies(relation(w, v.id, to.id)))) &&
     pay <= to.money &&
     to.grain + qty <= cap(to)
   ) {
@@ -228,7 +235,13 @@ function market(w: World, p: Person, v: Town) {
     amount = 0,
     price = 0
   for (const b of w.towns) {
-    if (b === v || !established(b) || (w.civic && (sanctioned(v, b) || blocked(w, v) || blocked(w, b))))
+    if (
+      b.nation?.isolate ||
+      v.nation?.isolate ||
+      b === v ||
+      !established(b) ||
+      (w.civic && (sanctioned(v, b) || blocked(w, v) || blocked(w, b)))
+    )
       continue
     const l = relation(w, v.id, b.id)
     if (enemies(l) || l.status === 'حياد') continue
@@ -378,6 +391,11 @@ function perform(w: World, p: Person) {
   }
   if (p.task === 2) p.energy = 100
   if (p.task !== 3) return
+  if ((v.nation?.strike ?? 0) > w.t && p.job !== 4) {
+    p.goal = 'إضراب'
+    p.wait = 6
+    return
+  }
   if (p.life && p.job !== 5) {
     const l = p.life
     l.experience++
@@ -486,6 +504,11 @@ function rescue(w: World, p: Person) {
   }
 }
 function die(w: World, p: Person, cause: string) {
+  if (p.eternal) {
+    p.hp = 100
+    p.hunger = 0
+    return
+  }
   p.hp = 0
   if (p.wallet?.lot) freight(w, p)
   if (p.wallet?.jail !== undefined) free(w, p)
@@ -498,7 +521,7 @@ function live(w: World, p: Person) {
   if (!p.hp) return
   if (w.crowns && (w.t - p.born) % generationStep === 0) {
     p.age++
-    if (p.age >= lifeLimit(w, p)) return die(w, p, 'بسبب الشيخوخة')
+    if (!p.eternal && p.age >= lifeLimit(w, p)) return die(w, p, 'بسبب الشيخوخة')
     if (p.job === 5 && p.age >= 16) {
       p.job = 1
       if (p.life) {
@@ -535,6 +558,18 @@ function live(w: World, p: Person) {
   if (p.wallet?.lot && freight(w, p)) return
   if (p.levy) return levyMove(w, p)
   if (p.duty !== undefined) return militaryMove(w, p)
+  if (p.destination !== undefined) {
+    const to = nextStep(w, p.at, p.destination)
+    if (to < 0 || p.hunger > 42 || p.at === p.destination) {
+      delete p.destination
+      p.task = 0
+    } else {
+      p.goal = 'الانتقال بأمر اللاعب'
+      p.reason = 'إشارة من السماء'
+      p.at = to
+      return
+    }
+  }
   if (p.task === 12) {
     const n = nextStep(w, p.at, v.at)
     if (n >= 0 && p.at !== v.at) {
@@ -580,7 +615,11 @@ export function moisture(w: World, v: Town) {
   for (const z of w.zones)
     if (around(w, z.at, 5).includes(v.field))
       n += z.tool === 'rain' ? 42 : z.tool === 'dry' ? -55 : z.tool === 'flood' ? -42 : 0
-  return clamp(n - v.damage * 4, 4, 100)
+  return clamp(
+    n - (v.nation?.climate ?? 0) - ((w.saga?.cold ?? 0) > w.t ? 30 : 0) - v.damage * 4,
+    4,
+    100,
+  )
 }
 function society(w: World) {
   for (const v of w.towns) {
@@ -795,6 +834,7 @@ export function preview(w: World, a: Action) {
   return { area, at, msg, v: v.id }
 }
 export function act(w: World, a: Action) {
+  if (a.tool === 'age') return ageOrder(w, a, (v) => spawn(w, v, 1))
   if (a.tool === 'policy') return policy(w, a)
   if (a.tool === 'spy') return spyOrder(w, a)
   if (a.tool === 'palace') return palaceOrder(w, a)
@@ -877,6 +917,7 @@ export function step(w: World, commands: Action[] = []) {
   if (w.t % 24 === 0) {
     society(w)
     if (w.civic) economy(w)
+    if (w.saga) dailySaga(w)
   }
   if (w.crowns) {
     politics(w)

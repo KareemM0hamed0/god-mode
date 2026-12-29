@@ -446,10 +446,23 @@ function dispatch(w: World, v: Town, p: Person) {
     return
   const c = city(v)
   for (const b of w.towns) {
-    if (v === b || !b.city?.level || !b.pop || blocked(w, b) || blocked(w, v)) continue
+    if (
+      v.nation?.isolate ||
+      b.nation?.isolate ||
+      v === b ||
+      !b.city?.level ||
+      !b.pop ||
+      blocked(w, b) ||
+      blocked(w, v)
+    )
+      continue
     const status = relation(w, v.id, b.id).status
     if (status === 'حرب') continue
-    const illicit = !!sanctioned(v, b) || status === 'حظر' || status === 'نزاع' || b.city.tariff >= 40
+    const illicit =
+      !!sanctioned(v, b) ||
+      status === 'حظر' ||
+      status === 'نزاع' ||
+      (!relation(w, v.id, b.id).pact?.open && b.city.tariff >= 40)
     if (illicit && p.life!.traits.greed <= p.life!.traits.honor) continue
     const good = c.stock.findIndex(
       (n, i) => n >= 6 && n > b.city!.stock[i] + 3 && b.city!.prices[i] > c.prices[i],
@@ -488,6 +501,8 @@ export function freight(w: World, p: Person) {
     p.home !== v.id ||
     blocked(w, v) ||
     blocked(w, b) ||
+    v.nation?.isolate ||
+    b.nation?.isolate ||
     status === 'حرب' ||
     (!lot.illicit && (sanctioned(v, b) || ['حظر', 'نزاع'].includes(status))) ||
     w.t - lot.sent > (w.big ? 360 : 120) ||
@@ -502,7 +517,10 @@ export function freight(w: World, p: Person) {
   }
   p.at = n
   if (p.at !== b.at) return true
-  const fee = lot.illicit || v.ruler === b.ruler ? 0 : Math.floor((lot.cost * dest.tariff) / 100)
+  const fee =
+    lot.illicit || relation(w, v.id, b.id).pact?.open || v.ruler === b.ruler
+      ? 0
+      : Math.floor((lot.cost * dest.tariff) / 100)
   const net = lot.cost - fee
   v.money += net
   b.money -= net
@@ -724,7 +742,14 @@ export function campaign(w: World, war: Campaign, a: Town, b: Town, party: Perso
           p.rations++
         }
     }
-    front.morale = clamp(front.morale + (front.line ? 3 : -21) - c.arrears * 4, 0, 100)
+    front.morale = clamp(
+      front.morale -
+        ((a.nation?.falseUntil ?? 0) > w.t ? 15 : 0) +
+        (front.line ? 3 : -21) -
+        c.arrears * 4,
+      0,
+      100,
+    )
     if (front.morale < 42 && !front.regroup) {
       front.regroup = w.t + 12
       log(w, a, 'انسحاب تكتيكي لإعادة التجمع')

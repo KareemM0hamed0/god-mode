@@ -1,3 +1,4 @@
+import { atlasBody } from './atlas'
 import { goods, uses, qty, levels, plans, buildings, units, currency, fx, has } from './civic'
 import { labels, type profile } from './life'
 import { lord, members, rank, sameFlag, stateName, standing, splitAt, expansion } from './realms'
@@ -170,7 +171,9 @@ el('camera').innerHTML =
   button('borders', 'حدود الدول', svg(MapIcon), '', 'borders')
 el('time').innerHTML = pic('time') + '<span>خط الزمن</span>'
 el('time').ariaLabel = 'خط الزمن'
+let paint20: { home: number; kind: number; person?: number } | undefined
 function toolbar(tool: Tool = 'inspect') {
+  paint20 = undefined
   camera.tool = tool
   camera.area = []
   pending = null
@@ -194,7 +197,9 @@ function toolbar(tool: Tool = 'inspect') {
             ? w.espionage
               ? w.lives
                 ? w.civic
-                  ? 'اضغط التاج لفتح الاقتصاد والمدن والجيوش أو افحص شخصًا لمراجعة حسابه'
+                  ? w.saga
+                    ? 'افتح سجل الحضارات من التاج أو اختر سيناريو من عالم جديد'
+                    : 'اضغط التاج لفتح الاقتصاد والمدن والجيوش أو افحص شخصًا لمراجعة حسابه'
                   : 'افحص أي شخص وافتح «قصة حياتي» أو جرّب «عائلات وذكريات» من عالم جديد'
                 : 'جرّب «كشف المؤامرة» من عالم جديد'
               : 'من عالم جديد جرّب «مؤامرات القصر» أو شغّل الزمن'
@@ -298,7 +303,9 @@ function refresh() {
                 ? w.espionage
                   ? w.lives
                     ? w.civic
-                      ? 'عصر المدن والتجارة'
+                      ? w.saga
+                        ? 'عصر الحضارات'
+                        : 'عصر المدن والتجارة'
                       : 'عصر العائلات'
                     : 'عصر الجواسيس'
                   : 'عصر الدسائس'
@@ -450,6 +457,7 @@ function details() {
         )
         .join('') +
       '<div class="group">' +
+      (w.saga ? button('world:' + v.id + ':0', 'سجل الحضارات') : '') +
       (w.civic
         ? button(
             'city:' + v.id,
@@ -1067,6 +1075,10 @@ async function command(s: string) {
         'إنشاء عالم',
         '<p>سيحلّ العالم الجديد محل الجلسة الحالية. يظل الحفظ اليدوي متاحًا.</p><label>بذرة الخريطة</label><input id="seed" maxlength="60" placeholder="اتركه فارغًا لبذرة عشوائية"><label><input type="checkbox" id="big" checked> عالم كبير • 1000 شخص في 4 جماعات</label><div class="group">' +
           button('generate', 'إنشاء العالم', 'إنشاء العالم', 'primary') +
+          button('age20', 'عصر الحضارات • من البداية') +
+          '</div><h3>سجل الحضارات • 12–20</h3><div class="group">' +
+          ageScenes() +
+          '</div><h3>العوالم السابقة</h3><div class="group">' +
           button('age11', 'عصر المدن والتجارة • من البداية') +
           '</div><h3>الاقتصاد والمدن والجيوش • 9–11</h3><div class="group">' +
           modernScenes() +
@@ -1105,6 +1117,42 @@ async function command(s: string) {
           button('restart', 'إعادة وادي الجسر') +
           '</div>',
       )
+      break
+    case 'world':
+      tell('worldbook', { id, tab: +j || 0, target: k === undefined ? undefined : +k })
+      break
+    case 'walk20':
+      close()
+      toolbar()
+      paint20 = { home: id, kind: 0, person: +j }
+      toast('اختر وجهة على اليابسة')
+      break
+    case 'paint20':
+      close()
+      toolbar()
+      paint20 = { home: id, kind: +j }
+      toast('المس أرضًا فارغة للرسم • أداة الفحص للإلغاء')
+      break
+    case 'turbo20':
+      close()
+      speedTo(id)
+      break
+    case 'do20': {
+      const parts = s.split(':')
+      tell('act', { action: { tool: 'age', at: id, tab: +j, op: k, n: +parts[4], target: +parts[5] } })
+      break
+    }
+    case 'age20':
+    case 'diplomacy12':
+    case 'agents13':
+    case 'ballot14':
+    case 'lab15':
+    case 'sea16':
+    case 'earth17':
+    case 'arts18':
+    case 'god19':
+    case 'archive20':
+      scenario(key)
       break
     case 'city':
       cityPanel(id, +j || 0)
@@ -1179,6 +1227,7 @@ async function command(s: string) {
                 espionage: true,
                 lives: true,
                 civic: true,
+                finalAge: true,
                 seed: val('seed').trim() || 'land-' + Date.now().toString(36),
                 big: (el('big') as HTMLInputElement).checked,
               }
@@ -1213,6 +1262,18 @@ async function command(s: string) {
           (w.realms
             ? button('borders', camera.borders ? 'إخفاء الحدود' : 'إظهار الحدود') +
               button('atlas', 'سجل الممالك')
+            : '') +
+          (w.saga
+            ? ['health', 'science', 'culture', 'economy', 'people', 'defense', 'spy']
+                .map((x, i) =>
+                  button(
+                    'layer:' + x,
+                    ['الصحة', 'التقدم العلمي', 'الثقافة', 'الاقتصاد', 'السكان', 'الدفاع', 'المخابرات'][
+                      i
+                    ],
+                  ),
+                )
+                .join('')
             : '') +
           button('layer:none', 'طبيعية') +
           button('layer:roads', 'مسارات الطرق') +
@@ -1487,6 +1548,17 @@ root.onpointerup = (e) => {
   if (!fingers.delete(e.pointerId) || dragged || !w) return
   const at = position(e)
   if (at < 0) return
+  if (paint20 && w.saga) {
+    const { home, kind, person } = paint20
+    paint20 = undefined
+    if (person !== undefined) {
+      tell('act', { action: { tool: 'age', at: home, op: 'walk', tab: 7, n: at, target: person } })
+      inspectPerson(person, true)
+      return
+    }
+    tell('act', { action: { tool: 'age', at: home, op: 'terrain', tab: 7, n: kind, target: at } })
+    return
+  }
   if (camera.tool !== 'inspect') {
     preview(at)
     return
@@ -1530,6 +1602,8 @@ worker.onmessage = async ({ data: m }) => {
       espionage: false,
       lives: false,
       civic: false,
+      finalAge: false,
+      saga: undefined,
       agents: undefined,
       reports: undefined,
       schemes: undefined,
@@ -1587,6 +1661,28 @@ worker.onmessage = async ({ data: m }) => {
     }
   } else if (m.kind === 'screen') {
     command(m.key)
+  } else if (m.kind === 'worldbook' && w.saga) {
+    show(pic('crown') + 'عصر الحضارات', atlasBody(w, m, button))
+    if (m.tab === 8 && m.borders) {
+      const canvas = el('history20') as HTMLCanvasElement
+      const g = canvas.getContext('2d')!,
+        cells = m.borders[+val('target20')]
+      for (let i = 0; i < cells.length; i++) {
+        const k = cells[i]
+        g.fillStyle =
+          k === '~'
+            ? '#245875'
+            : k === '^'
+              ? '#807b70'
+              : k === '.'
+                ? '#394b44'
+                : 'hsl(' + (k.charCodeAt(0) - 65) * 83 + ' 49% 48%)'
+        g.fillRect(i % w.w, Math.floor(i / w.w), 1, 1)
+      }
+    }
+    el('home20').onchange = () => command('world:' + val('home20') + ':' + m.tab)
+    if (el('target20'))
+      el('target20').onchange = () => command('world:' + m.id + ':' + m.tab + ':' + val('target20'))
   } else if (m.kind === 'bio') {
     bio(m.data)
   } else if (m.kind === 'registry') {
@@ -1971,6 +2067,14 @@ function atlas() {
       button('borders', camera.borders ? 'إخفاء الحدود' : 'إظهار الحدود') +
       button('council', 'مجلس القرى') +
       '</div>' +
+      (w.saga
+        ? button(
+            'world:0:8',
+            'سجل الحضارات',
+            pic('crown') + 'سجل الحضارات • الدبلوماسية والعلوم والقدرات',
+            'agency',
+          )
+        : '') +
       (w.civic
         ? button('city:0', 'الاقتصاد والمدن والجيوش', pic('coin') + 'الاقتصاد والمدن والجيوش', 'agency')
         : '') +
@@ -2453,6 +2557,15 @@ function marriagePanel(id: number) {
 }
 
 const starts: Record<string, [string, number, string?, string?]> = {
+  diplomacy12: ['السفارات والمعاهدات', 24, 'world:0:0'],
+  agents13: ['عميل مزدوج', 40, 'world:0:1'],
+  ballot14: ['انتخابات المجلس', 32, 'world:0:2'],
+  lab15: ['سباق المعرفة', 85, 'world:0:3'],
+  sea16: ['وراء الضباب', 70, 'world:0:4'],
+  earth17: ['الأوبئة والمناخ', 50, 'world:0:5'],
+  arts18: ['ملتقى الثقافات', 63, 'world:0:6'],
+  god19: ['تغيير المصير', 42, 'world:0:7'],
+  archive20: ['صحيفة العالم', 105, 'world:0:8'],
   trade9: ['السوق والقوافل', 40, 'city:0:0'],
   bank9: ['الائتمان والإفلاس', 80, 'city:0:0'],
   build10: ['مدينة قيد البناء', 60, 'city:0:1'],
@@ -2471,9 +2584,15 @@ const starts: Record<string, [string, number, string?, string?]> = {
   war6: ['تمويل أمير', 123, 'patrons:2', 'valley-2'],
   patrons6: ['حرب بالوكالة', 139, 'court:5', 'dawn-1'],
 }
+function ageScenes() {
+  return Object.entries(starts)
+    .filter(([k]) => /(1[2-9]|20)$/.test(k))
+    .map(([k, [s, d]]) => button(k, s + ' • اليوم ' + (d + 1)))
+    .join('')
+}
 function modernScenes() {
   return Object.entries(starts)
-    .filter(([k]) => /(9|10|11)$/.test(k))
+    .filter(([k]) => /[a-z](9|10|11)$/.test(k))
     .map(([k, [s, d]]) => button(k, s + ' • اليوم ' + (d + 1)))
     .join('')
 }
@@ -2493,15 +2612,17 @@ function scenario(key: string, linked = false) {
   const [, days, screen, seed] = starts[key] ?? ['', 0]
   reload()
   tell('new', {
-    config: /(9|10|11)$/.test(key)
-      ? { ...courts, espionage: true, lives: true, civic: true }
-      : key.endsWith('8')
-        ? { ...courts, espionage: true, lives: true }
-        : key.endsWith('7')
-          ? { ...courts, espionage: true }
-          : seed
-            ? { ...courts, seed }
-            : courts,
+    config: /(1[2-9]|20)$/.test(key)
+      ? { ...courts, espionage: true, lives: true, civic: true, finalAge: true }
+      : /(9|10|11)$/.test(key)
+        ? { ...courts, espionage: true, lives: true, civic: true }
+        : key.endsWith('8')
+          ? { ...courts, espionage: true, lives: true }
+          : key.endsWith('7')
+            ? { ...courts, espionage: true }
+            : seed
+              ? { ...courts, seed }
+              : courts,
     days,
     screen,
     linked,

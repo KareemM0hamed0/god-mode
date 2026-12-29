@@ -9,7 +9,7 @@ let watch = false,
   watchCrown = false
 let pendingFrame = false,
   lastFrame = 0
-let h = new History({ ...courts, espionage: true, lives: true, civic: true }),
+let h = new History({ ...courts, espionage: true, lives: true, civic: true, finalAge: true }),
   speed = 0,
   last = performance.now(),
   debt = 0,
@@ -23,7 +23,7 @@ function send() {
   pendingFrame = true
   lastFrame = performance.now()
   const w = h.w
-  const { people, reigns, roads, rivers, terrain, trees, height, wet, ...world } = w
+  const { people, reigns, borders20, roads, rivers, terrain, trees, height, wet, ...world } = w
   const royals: Record<number, unknown> = {}
   const houses: Record<number, unknown> = {}
   const fronts: Record<number, unknown> = {}
@@ -55,7 +55,11 @@ function send() {
     }
   const key = [w.seed, w.big, w.serial, w.version, Math.floor(w.t / 720)].join('/')
   const ground =
-    stamp === key ? null : stamp ? { trees, roads } : { roads, rivers, terrain, trees, height, wet }
+    stamp === key
+      ? null
+      : stamp && !w.saga
+        ? { trees, roads }
+        : { roads, rivers, terrain, trees, height, wet }
   stamp = key
   const figures = new Int32Array(people.length * 4)
   for (let i = 0; i < people.length; i++) {
@@ -110,6 +114,28 @@ onmessage = ({ data: m }) => {
     }
     const { id, t } = m
     switch (m.kind) {
+      case 'worldbook': {
+        speed = debt = 0
+        const w = h.w
+        postMessage({
+          kind: 'worldbook',
+          borders: m.tab === 8 ? w.borders20 : undefined,
+          id,
+          tab: m.tab,
+          target: m.target,
+          people: w.people.map((p) => ({
+            id: p.id,
+            name: p.name,
+            home: p.home,
+            hp: p.hp,
+            age: p.age,
+            job: p.job,
+            eternal: p.eternal,
+          })),
+          reigns: w.reigns,
+        })
+        return
+      }
       case 'bio':
         speed = debt = 0
         if (h.w.people[id]?.life) postMessage({ kind: 'bio', data: profile(h.w, id) })
@@ -202,6 +228,11 @@ onmessage = ({ data: m }) => {
     )
       save(true)
     send()
+    if (m.kind === 'act' && m.action.tool === 'age' && m.action.op !== 'walk')
+      postMessage({
+        kind: 'screen',
+        key: 'world:' + m.action.at + ':' + m.action.tab + ':' + m.action.target,
+      })
     if (m.kind === 'act' && m.action.tool === 'policy')
       postMessage({
         kind: 'screen',

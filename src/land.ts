@@ -103,8 +103,8 @@ export function ground(w: World) {
       start = iy * w.w + x
     let l = start,
       a = start
-    while (w.terrain[l - 1] === 1) l--
-    while (w.terrain[a + 1] === 1) a++
+    while (w.terrain[l - 1] === 1 && l % w.w > 0) l--
+    while (w.terrain[a + 1] === 1 && a % w.w < w.w - 1) a++
     const mix = ry - iy - 0.5,
       j = clamp(iy + Math.sign(mix), 0, w.h - 1)
     const shift = Math.round((w.rivers[j] - x) * Math.abs(mix) * 16 + Math.sin(y * 0.072) * 5)
@@ -182,6 +182,12 @@ export function ground(w: World) {
       o(x, y - 1, 2, 2, '#8f9081')
       b(x - 2, y - 2, 3, 1, '#e8deb2')
     } else for (let i = 0; i < 7; i++) b(x + int(8), y - 4, 1, 3 + int(4), i % 2 ? '#456532' : '#638631')
+  }
+  for (const [cell, value] of Object.entries(w.saga?.edits ?? {})) {
+    const [x, y] = xy(w, +cell)
+    b(x - 8, y - 8, 16, 16, value === 1 ? '#2c90b4' : value === 2 ? '#706d62' : grass[2])
+    if (value === 1) b(x - 4, y, 7, 1, '#86dbdc')
+    if (value === 2) hill(c, x, y, 8, Number(cell))
   }
   // Scatter the path edges so the trade routes blend into the grass.
   const roads = new Set(w.roads)
